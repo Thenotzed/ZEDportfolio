@@ -119,7 +119,7 @@ export const STAGES = [
         category: 'Dynamic Web',
         title: 'Compawnions',
         subtitle: 'Dynamic Website · Mar – May 2025',
-        githubUrl: null,
+        githubUrl: 'https://github.com/PhrotonX/theCompawnions',
         overview:
             'Dynamic pet companion website built as a collaborative school group project, where I served as co-developer focusing on interactive scripts and selected pages.',
         highlights: [
