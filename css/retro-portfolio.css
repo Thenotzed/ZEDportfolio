@@ -875,6 +875,45 @@ body.hero-entered .hero-cta-row {
     max-width: 60ch;
 }
 
+.record-actions {
+    margin-top: 0.35rem;
+}
+
+.record-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    transition: color 150ms ease, transform 140ms var(--ease-out);
+}
+
+.record-link-arrow {
+    display: inline-block;
+    transition: transform 160ms var(--ease-out), color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .record-link:hover {
+        color: var(--ink-main);
+    }
+
+    .record-link:hover .record-link-arrow {
+        color: var(--amber);
+        transform: translate(2px, -2px);
+    }
+}
+
+.record-link:active {
+    transform: scale(0.97);
+}
+
+.record-link:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+}
+
 /* ==========================================================================
    04 / Contact & Footer (#contact)
    ========================================================================== */

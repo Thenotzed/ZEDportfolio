@@ -52,8 +52,7 @@ export const STAGES = [
         category: 'Spatial Web',
         title: 'Hitchhikers',
         subtitle: 'Carpooling & Mapping Platform',
-        // Set to a public repository URL when available, e.g. 'https://github.com/Thenotzed/hitchhikers'
-        githubUrl: null,
+        githubUrl: 'https://github.com/PhrotonX/hitchhikers',
         overview:
             'Dynamic ride-sharing web application connecting commuters along overlapping routes with open-source spatial visualization and containerized deployment.',
         highlights: [
@@ -135,6 +134,51 @@ export const STAGES = [
                 mockupKey: 'municipal-chat',
                 label: 'Landing Page Preview',
                 caption: 'The Compawnions dynamic website landing page featuring site search, navigation menu, and pet companion hero section.'
+            }
+        ]
+    },
+    {
+        id: 'agap-ai',
+        code: '05',
+        category: 'PWA · AI Safety',
+        title: 'AGAP.AI',
+        subtitle: 'Family Check-In PWA · Zero to Hero Launchpad Hackathon',
+        liveUrl: 'https://agap-ai-sigma.vercel.app',
+        githubUrl: 'https://github.com/Thenotzed/CRINKLE_ROBOTICS_GROUP_Z',
+        overview:
+            'Moments, not tracking. A family check-in PWA for people who live alone — your family sees the moments you choose to share, pinned where they happened, while AI summarizes daily wellbeing and alerts family when someone needs a call.',
+        highlights: [
+            'Interactive Leaflet family map with Auto/Street/Satellite views, avatar pins at each member\'s latest visible check-in, 48-hour dotted trail view, OFW abroad local-time chips, and a draggable 3-detent bottom sheet.',
+            'BeReal-style check-in composer (camera/gallery photo, video, or voice note with optional selfie inset, Taglish captions, and per-check-in audience), full-screen Story Viewer, Memories calendar, and Messenger-style family chat.',
+            'Privacy-filtered wellbeing scoring and AI summaries via Next.js API routes (/api/analyze-checkin, /api/day-summary) supporting Gemini, Claude, or OpenAI with browser frame extraction (15%, 50%, 85%) and Taglish negation-aware on-device fallback.',
+            '2-second hold-to-send SOS alert that shares location for that emergency only, plus an installable mobile PWA (Web App Manifest & Service Worker offline caching) and Viewing-As demo switcher.'
+        ],
+        tech: [
+            'Next.js (App Router)',
+            'TypeScript',
+            'Leaflet',
+            'Supabase',
+            'PWA & Service Worker',
+            'Gemini / Claude / OpenAI APIs'
+        ],
+        screenshots: [
+            {
+                src: 'assets/stages/agap-ai/sos-map.jpg',
+                mockupKey: 'hitchhikers-map',
+                label: 'Family Map & SOS',
+                caption: 'Interactive Leaflet family map with draggable 3-detent bottom sheet, 48h trails, OFW status chips, and active SOS alert with one-tap "I\'m safe" confirmation.'
+            },
+            {
+                src: 'assets/stages/agap-ai/story-viewer.jpg',
+                mockupKey: 'hitchhikers-map',
+                label: 'Story Viewer & AI Summary',
+                caption: 'Full-screen check-in story viewer displaying AI-generated wellbeing summaries, Taglish captions, location pins, and family reactions.'
+            },
+            {
+                src: 'assets/stages/agap-ai/family-chat.jpg',
+                mockupKey: 'hitchhikers-docker',
+                label: 'Family Group Chat',
+                caption: 'Messenger-style family circle chat with Taglish quick replies, stickers, voice notes, and per-member threads across local and OFW time zones.'
             }
         ]
     }
@@ -707,16 +751,27 @@ export class StageController {
             this.modalTechEl.appendChild(li);
         });
 
-        // Conditional GitHub Link (or quiet private-repo status)
+        // Conditional Live Demo & GitHub Links (or quiet private-repo status)
         this.modalRepoSlotEl.innerHTML = '';
-        if (stage.githubUrl) {
-            const link = document.createElement('a');
-            link.href = stage.githubUrl;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.className = 'btn-solid';
-            link.innerHTML = '<span>View on GitHub</span><span aria-hidden="true">↗</span>';
-            this.modalRepoSlotEl.appendChild(link);
+        if (stage.liveUrl || stage.githubUrl) {
+            if (stage.liveUrl) {
+                const liveLink = document.createElement('a');
+                liveLink.href = stage.liveUrl;
+                liveLink.target = '_blank';
+                liveLink.rel = 'noopener noreferrer';
+                liveLink.className = 'btn-solid';
+                liveLink.innerHTML = '<span>Live Demo</span><span aria-hidden="true">↗</span>';
+                this.modalRepoSlotEl.appendChild(liveLink);
+            }
+            if (stage.githubUrl) {
+                const repoLink = document.createElement('a');
+                repoLink.href = stage.githubUrl;
+                repoLink.target = '_blank';
+                repoLink.rel = 'noopener noreferrer';
+                repoLink.className = stage.liveUrl ? 'btn-ghost' : 'btn-solid';
+                repoLink.innerHTML = '<span>View on GitHub</span><span aria-hidden="true">↗</span>';
+                this.modalRepoSlotEl.appendChild(repoLink);
+            }
         } else {
             const status = document.createElement('span');
             status.className = 'stage-private-status';

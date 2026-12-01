@@ -23,8 +23,8 @@
 
     <!-- Stylesheets & Module Orchestrator -->
     <link rel="stylesheet" href="css/arcade.css?v=6">
-    <link rel="stylesheet" href="css/retro-portfolio.css?v=9">
-    <script type="module" src="js/arcade.js?v=12"></script>
+    <link rel="stylesheet" href="css/retro-portfolio.css?v=10">
+    <script type="module" src="js/arcade.js?v=15"></script>
 </head>
 <body class="arcade-locked crt-fx-high">
 
@@ -235,6 +235,24 @@
                                 <span class="project-row-arrow" aria-hidden="true">→</span>
                             </span>
                         </button>
+
+                        <!-- Stage 05: AGAP.AI -->
+                        <button type="button" class="stage-tab-card project-row" data-stage-id="agap-ai">
+                            <span class="project-row-num">05</span>
+                            <span class="project-row-main">
+                                <span class="project-row-title-wrap">
+                                    <span class="project-row-title">AGAP.AI</span>
+                                    <span class="project-row-domain">PWA · AI Safety</span>
+                                </span>
+                                <span class="project-row-desc">
+                                    Moments, not tracking — family check-in PWA with an interactive Leaflet map, Taglish AI wellbeing summaries, and hold-to-send SOS built for the Zero to Hero Launchpad Hackathon.
+                                </span>
+                            </span>
+                            <span class="project-row-meta">
+                                <span class="project-row-stack">Next.js · TypeScript · Leaflet · Supabase</span>
+                                <span class="project-row-arrow" aria-hidden="true">→</span>
+                            </span>
+                        </button>
                     </div>
                 </div>
             </section>
@@ -256,6 +274,7 @@
                             <h3 class="skills-cat">Languages</h3>
                             <ul class="skills-items" aria-label="Programming languages">
                                 <li>Python</li>
+                                <li>TypeScript</li>
                                 <li>JavaScript</li>
                                 <li>C++</li>
                                 <li>PHP</li>
@@ -267,9 +286,11 @@
                         <div class="skills-row">
                             <h3 class="skills-cat">Frameworks &amp; ML</h3>
                             <ul class="skills-items" aria-label="Frameworks and machine learning">
+                                <li>Next.js</li>
                                 <li>ReactJS</li>
                                 <li>Flask</li>
                                 <li>BERT (Transformers / NLP)</li>
+                                <li>Leaflet</li>
                                 <li>Tailwind CSS</li>
                             </ul>
                         </div>
@@ -277,6 +298,7 @@
                         <div class="skills-row">
                             <h3 class="skills-cat">Infrastructure &amp; Data</h3>
                             <ul class="skills-items" aria-label="Infrastructure and databases">
+                                <li>Supabase</li>
                                 <li>Docker</li>
                                 <li>Oracle Database</li>
                                 <li>Firebase Firestore</li>
@@ -326,15 +348,21 @@
                         </article>
 
                         <article class="record-row">
-                            <div class="record-meta">Competition</div>
+                            <div class="record-meta">Competition · 2026</div>
                             <div class="record-body">
                                 <div class="record-head">
-                                    <h3 class="record-title">RAITE Collegiate Coding Competition</h3>
-                                    <span class="record-org">Regional Programming Contest</span>
+                                    <h3 class="record-title">RAITE 2026 — Programming Challenge</h3>
+                                    <span class="record-org">PSITE Central Luzon · Pampanga State University</span>
                                 </div>
                                 <p class="record-desc">
-                                    Represented university in timed algorithmic problem solving, array manipulation, and dynamic programming using C and Python.
+                                    Represented Pampanga State University – Main Campus as a competitor in timed algorithmic problem solving, array manipulation, and dynamic programming using C and Python.
                                 </p>
+                                <div class="record-actions">
+                                    <a href="assets/certificates/raite-2026-certificate.pdf" target="_blank" rel="noopener noreferrer" class="record-link">
+                                        <span>View Certificate (PDF)</span>
+                                        <span class="record-link-arrow" aria-hidden="true">↗</span>
+                                    </a>
+                                </div>
                             </div>
                         </article>
 
@@ -503,7 +531,7 @@
                     <aside class="stage-modal-sidebar" aria-label="Switch Project Overview">
                         <div class="stage-modal-sidebar-head">
                             <span>Projects</span>
-                            <span class="projects-sidebar-badge">04</span>
+                            <span class="projects-sidebar-badge">05</span>
                         </div>
                         <div class="stage-modal-sidebar-list">
                             <button type="button" class="modal-proj-btn is-active" data-modal-stage="municipal-chatbot" aria-current="true">
@@ -537,6 +565,14 @@
                                     <span class="modal-proj-title">Compawnions</span>
                                 </span>
                                 <span class="modal-proj-sub">Dynamic Website · Mar – May 2025</span>
+                            </button>
+                            <button type="button" class="modal-proj-btn" data-modal-stage="agap-ai">
+                                <span class="modal-proj-meta"><span>05</span><span>PWA · AI</span></span>
+                                <span class="modal-proj-title-row">
+                                    <span class="modal-proj-pointer" aria-hidden="true">▶</span>
+                                    <span class="modal-proj-title">AGAP.AI</span>
+                                </span>
+                                <span class="modal-proj-sub">Family Check-In &amp; AI Safety PWA</span>
                             </button>
                         </div>
                     </aside>
