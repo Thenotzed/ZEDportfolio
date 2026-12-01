@@ -876,6 +876,10 @@ body.hero-entered .hero-cta-row {
 }
 
 .record-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1.25rem;
     margin-top: 0.35rem;
 }
 

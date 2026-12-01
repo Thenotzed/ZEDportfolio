@@ -181,6 +181,30 @@ export const STAGES = [
                 caption: 'Messenger-style family circle chat with Taglish quick replies, stickers, voice notes, and per-member threads across local and OFW time zones.'
             }
         ]
+    },
+    {
+        id: 'sospampanga',
+        code: '06',
+        category: 'Mobile App',
+        title: 'SOSPampanga',
+        subtitle: 'Mobile Application · Sep – Nov 2025',
+        githubUrl: null,
+        overview:
+            'Academic mobile emergency alert application built to allow anonymous users to trigger live emergency alerts that notify other connected device instances online.',
+        highlights: [
+            'Built the Android client in MIT App Inventor with live GPS coordinates, Pampanga emergency hotline map pins (PNP, BFP, CDRRMO), hold-to-call SOS button, survival tips, and quick-access tools.',
+            'Engineered the server-side backend in ASP.NET Core and hosted it on Microsoft Azure.',
+            'Integrated Google Firebase to broadcast live emergency alerts across active online device instances.'
+        ],
+        tech: ['MIT App Inventor', 'ASP.NET Core', 'Microsoft Azure', 'Google Firebase'],
+        screenshots: [
+            {
+                src: 'assets/stages/sospampanga/app-ui.jpg',
+                mockupKey: 'hitchhikers-map',
+                label: 'Mobile SOS & Hotlines Map',
+                caption: 'SOSPampanga Android interface showing San Fernando emergency hotlines (PNP, BFP, CDRRMO), live GPS coordinates, and the hold-to-call SOS trigger.'
+            }
+        ]
     }
 ];
 
