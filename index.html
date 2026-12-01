@@ -23,8 +23,8 @@
 
     <!-- Stylesheets & Module Orchestrator -->
     <link rel="stylesheet" href="css/arcade.css?v=6">
-    <link rel="stylesheet" href="css/retro-portfolio.css?v=6">
-    <script type="module" src="js/arcade.js?v=7"></script>
+    <link rel="stylesheet" href="css/retro-portfolio.css?v=9">
+    <script type="module" src="js/arcade.js?v=12"></script>
 </head>
 <body class="arcade-locked crt-fx-high">
 
@@ -217,6 +217,24 @@
                                 <span class="project-row-arrow" aria-hidden="true">→</span>
                             </span>
                         </button>
+
+                        <!-- Stage 04: Compawnions -->
+                        <button type="button" class="stage-tab-card project-row" data-stage-id="compawnions">
+                            <span class="project-row-num">04</span>
+                            <span class="project-row-main">
+                                <span class="project-row-title-wrap">
+                                    <span class="project-row-title">Compawnions</span>
+                                    <span class="project-row-domain">Dynamic Web</span>
+                                </span>
+                                <span class="project-row-desc">
+                                    Dynamic pet companion website built as a collaborative school group project, contributing client-side JavaScript scripts and dedicated pages.
+                                </span>
+                            </span>
+                            <span class="project-row-meta">
+                                <span class="project-row-stack">HTML · CSS · JavaScript</span>
+                                <span class="project-row-arrow" aria-hidden="true">→</span>
+                            </span>
+                        </button>
                     </div>
                 </div>
             </section>
@@ -395,12 +413,13 @@
                 <div class="stage-modal-topbar">
                     <div class="stage-modal-topbar-inner">
                         <div class="stage-modal-id">
+                            <span class="hud-brand-mark" aria-hidden="true"></span>
                             <span id="stage-modal-code" class="stage-modal-code">01</span>
                             <span class="meta-sep" aria-hidden="true">/</span>
                             <span id="stage-modal-cat" class="stage-modal-cat">AI &amp; NLP</span>
                         </div>
                         <div class="stage-modal-topbar-actions">
-                            <span class="stage-modal-outside-hint">Click outside or press ESC</span>
+                            <span class="stage-modal-outside-hint">ESC or click outside</span>
                             <button id="stage-modal-close" type="button" class="hud-chip-btn">
                                 <span>Close</span>
                                 <span aria-hidden="true">×</span>
@@ -414,52 +433,54 @@
                     <div id="stage-modal-scroll" class="stage-modal-scroll">
                         <div id="stage-modal-content" class="stage-modal-content">
                             <header class="stage-modal-header">
-                                <h2 id="stage-modal-title" class="stage-modal-title">Municipal Chatbot</h2>
-                                <p id="stage-modal-subtitle" class="stage-modal-subtitle">Machine Learning &amp; NLP Project</p>
+                                <div class="stage-modal-header-row">
+                                    <h2 id="stage-modal-title" class="stage-modal-title">Municipal Chatbot</h2>
+                                    <p id="stage-modal-subtitle" class="stage-modal-subtitle">Machine Learning &amp; NLP Project</p>
+                                </div>
+                                <p id="stage-modal-overview" class="stage-overview-text"></p>
                             </header>
 
-                            <div class="stage-showcase-grid">
-                                <!-- Left Column: UI Preview & Capture Switcher -->
-                                <div class="stage-visual-col">
-                                    <div class="stage-viewport">
-                                        <div id="stage-viewport-media" class="stage-viewport-media"></div>
-                                    </div>
-
-                                    <div class="stage-gallery-controls">
-                                        <div id="stage-thumbs" class="stage-thumbs"></div>
-                                        <div class="stage-gallery-nav">
-                                            <span id="stage-capture-count" class="stage-capture-count">01 / 02</span>
-                                            <button id="stage-shot-prev" type="button" class="hud-chip-btn" aria-label="Previous capture">
-                                                <span aria-hidden="true">←</span>
-                                            </button>
-                                            <button id="stage-shot-next" type="button" class="hud-chip-btn" aria-label="Next capture">
-                                                <span aria-hidden="true">→</span>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <p id="stage-capture-caption" class="stage-capture-caption"></p>
+                            <!-- Visual Showcase -->
+                            <section class="stage-visual-section" aria-label="Project preview">
+                                <div class="stage-viewport">
+                                    <div id="stage-viewport-media" class="stage-viewport-media"></div>
                                 </div>
 
-                                <!-- Right Column: Architecture Overview, Highlights & Stack -->
-                                <div class="stage-brief-col">
-                                    <p id="stage-modal-overview" class="stage-overview-text"></p>
-
-                                    <div class="stage-brief-block">
-                                        <h3 class="stage-section-label">Engineering Highlights</h3>
-                                        <ul id="stage-modal-highlights" class="cartridge-points"></ul>
+                                <div class="stage-gallery-controls">
+                                    <div id="stage-thumbs" class="stage-thumbs" role="tablist" aria-label="Project views"></div>
+                                    <div class="stage-gallery-nav">
+                                        <span id="stage-capture-count" class="stage-capture-count">01 / 02</span>
+                                        <button id="stage-shot-prev" type="button" class="hud-chip-btn stage-step-btn" aria-label="Previous capture">
+                                            <span aria-hidden="true">←</span>
+                                        </button>
+                                        <button id="stage-shot-next" type="button" class="hud-chip-btn stage-step-btn" aria-label="Next capture">
+                                            <span aria-hidden="true">→</span>
+                                        </button>
                                     </div>
+                                </div>
 
-                                    <div class="stage-brief-block">
-                                        <h3 class="stage-section-label">Stack</h3>
-                                        <div id="stage-modal-tech" class="px-tag-list"></div>
-                                    </div>
+                                <p id="stage-capture-caption" class="stage-capture-caption"></p>
+                            </section>
 
+                            <!-- Editorial Specification Ledger (mirrors main page Skills & Records) -->
+                            <section class="stage-ledger" aria-label="Project details">
+                                <div class="stage-ledger-row">
+                                    <h3 class="stage-section-label">Highlights</h3>
+                                    <ul id="stage-modal-highlights" class="stage-highlights-list"></ul>
+                                </div>
+
+                                <div class="stage-ledger-row">
+                                    <h3 class="stage-section-label">Stack</h3>
+                                    <ul id="stage-modal-tech" class="skills-items stage-stack-list"></ul>
+                                </div>
+
+                                <div class="stage-ledger-row">
+                                    <h3 class="stage-section-label">Source</h3>
                                     <div id="stage-modal-repo" class="stage-repo-slot"></div>
                                 </div>
-                            </div>
+                            </section>
 
-                            <div class="stage-modal-footer">
+                            <nav class="stage-modal-footer" aria-label="Adjacent projects">
                                 <button id="stage-prev-btn" type="button" class="modal-nav-btn">
                                     <span class="modal-nav-dir" aria-hidden="true">←</span>
                                     <span class="modal-nav-copy">
@@ -474,7 +495,7 @@
                                     </span>
                                     <span class="modal-nav-dir" aria-hidden="true">→</span>
                                 </button>
-                            </div>
+                            </nav>
                         </div>
                     </div>
 
@@ -482,7 +503,7 @@
                     <aside class="stage-modal-sidebar" aria-label="Switch Project Overview">
                         <div class="stage-modal-sidebar-head">
                             <span>Projects</span>
-                            <span class="projects-sidebar-badge">03</span>
+                            <span class="projects-sidebar-badge">04</span>
                         </div>
                         <div class="stage-modal-sidebar-list">
                             <button type="button" class="modal-proj-btn is-active" data-modal-stage="municipal-chatbot" aria-current="true">
@@ -508,6 +529,14 @@
                                     <span class="modal-proj-title">Smilesys</span>
                                 </span>
                                 <span class="modal-proj-sub">C++ &amp; iOS Dental Suite</span>
+                            </button>
+                            <button type="button" class="modal-proj-btn" data-modal-stage="compawnions">
+                                <span class="modal-proj-meta"><span>04</span><span>Dynamic Web</span></span>
+                                <span class="modal-proj-title-row">
+                                    <span class="modal-proj-pointer" aria-hidden="true">▶</span>
+                                    <span class="modal-proj-title">Compawnions</span>
+                                </span>
+                                <span class="modal-proj-sub">Dynamic Website · Mar – May 2025</span>
                             </button>
                         </div>
                     </aside>

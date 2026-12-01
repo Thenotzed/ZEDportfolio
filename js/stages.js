@@ -21,17 +21,28 @@ export const STAGES = [
         tech: ['Python', 'BERT (Transformers/NLP)', 'Flask', 'ReactJS', 'PII Filter Layer'],
         screenshots: [
             {
-                // Replace src with e.g. 'assets/stages/municipal-chatbot/ui-1.png' when screenshots are ready
-                src: null,
+                src: 'assets/stages/municipal-chatbot/portal-chat.jpg',
                 mockupKey: 'municipal-chat',
-                label: 'San Fernando LGU Chat UI',
-                caption: 'ReactJS citizen chat interface handling English and local-language queries with real-time BERT intent matching.'
+                label: 'Citizen Portal',
+                caption: 'City of San Fernando public portal with the 24/7 bilingual (English/Filipino) BERT Municipal Assistant and privacy guardrails.'
             },
             {
-                src: null,
+                src: 'assets/stages/municipal-chatbot/ticket-escalation.jpg',
                 mockupKey: 'municipal-pii',
-                label: 'BERT NLP & PII Filter Pipeline',
-                caption: 'Flask inference pipeline: PII redaction filter -> 330+ case fine-tuned BERT classifier -> verified municipal reply.'
+                label: 'Ticket Escalation',
+                caption: 'Unresolved inquiry escalation form attaching conversation context with RA 10173 (Data Privacy Act) consent.'
+            },
+            {
+                src: 'assets/stages/municipal-chatbot/admin-dashboard.png',
+                mockupKey: 'municipal-pii',
+                label: 'Admin Dashboard',
+                caption: 'SF Admin system overview tracking live citizen inquiries, AI auto-resolution rates, peak days, and top municipal topics.'
+            },
+            {
+                src: 'assets/stages/municipal-chatbot/bert-evaluation.jpg',
+                mockupKey: 'municipal-pii',
+                label: 'BERT Evaluation',
+                caption: 'Intent classification evaluation logs across 4,455 bilingual test cases with 90.1% high-confidence predictions (>= 0.8).'
             }
         ]
     },
@@ -53,16 +64,22 @@ export const STAGES = [
         tech: ['Open-Source Mapping APIs', 'Docker', 'Geolocation & Routing', 'Full-Stack Web'],
         screenshots: [
             {
-                src: null,
+                src: 'assets/stages/hitchhikers/route-map.jpg',
                 mockupKey: 'hitchhikers-map',
-                label: 'Spatial Route-Matching Map UI',
-                caption: 'Interactive route overlap visualizer pairing drivers and riders via open-source geolocation and mapping APIs.'
+                label: 'Route-Matching Map',
+                caption: 'Leaflet & OpenStreetMap routing interface calculating multi-stop corridors, turn-by-turn directions, and ride creation controls.'
             },
             {
-                src: null,
+                src: 'assets/stages/hitchhikers/driver-dashboard.jpg',
                 mockupKey: 'hitchhikers-docker',
-                label: 'Ride Feed & Docker Stack',
-                caption: 'Active commuter ride-match feed backed by Docker-containerized routing, API, and spatial services.'
+                label: 'Driver Dashboard',
+                caption: 'Driver workspace showing approval status, vehicle details, availability toggle, and incoming passenger pickup/drop-off requests.'
+            },
+            {
+                src: 'assets/stages/hitchhikers/landing.jpg',
+                mockupKey: 'hitchhikers-map',
+                label: 'Landing Page',
+                caption: 'Hitchhike landing page introducing shared commuter rides and onboarding flows for drivers and passengers.'
             }
         ]
     },
@@ -84,16 +101,40 @@ export const STAGES = [
         tech: ['C++', 'Oracle DB', 'iOS Tablet UI', 'PDF Vector Annotations', 'Data Sync'],
         screenshots: [
             {
+                src: 'assets/stages/smilesys/appointments.png',
+                mockupKey: 'smilesys-sync',
+                label: 'Appointments & Patient Records UI',
+                caption: 'SmileSys desktop workstation displaying the monthly appointment calendar alongside daily patient records and quick contact actions.'
+            },
+            {
                 src: null,
                 mockupKey: 'smilesys-tablet',
                 label: 'iOS Tablet Vector PDF Annotation UI',
                 caption: 'Touch-optimized dental odontogram editor exporting interactive vector annotations directly onto medical PDF documents.'
-            },
+            }
+        ]
+    },
+    {
+        id: 'compawnions',
+        code: '04',
+        category: 'Dynamic Web',
+        title: 'Compawnions',
+        subtitle: 'Dynamic Website · Mar – May 2025',
+        githubUrl: null,
+        overview:
+            'Dynamic pet companion website built as a collaborative school group project, where I served as co-developer focusing on interactive scripts and selected pages.',
+        highlights: [
+            'Collaborated as a co-developer on a university group web project developed from March to May 2025.',
+            'Responsible for building client-side JavaScript scripts and implementing dedicated pages across the site.',
+            'Built cleanly with vanilla HTML, CSS, and JavaScript.'
+        ],
+        tech: ['HTML', 'CSS', 'JavaScript'],
+        screenshots: [
             {
-                src: null,
-                mockupKey: 'smilesys-sync',
-                label: 'C++ Desktop & Oracle DB Sync',
-                caption: 'Desktop clinical workstation syncing structured patient datasets with Oracle Database via low-level C++ modules.'
+                src: 'assets/stages/compawnions/landing.jpg',
+                mockupKey: 'municipal-chat',
+                label: 'Landing Page Preview',
+                caption: 'The Compawnions dynamic website landing page featuring site search, navigation menu, and pet companion hero section.'
             }
         ]
     }
@@ -465,6 +506,8 @@ export class StageController {
         this.lastTriggerEl = null;
         this.swapTimer = null;
         this.shotSwapTimer = null;
+        this.closeTimer = null;
+        this.openRaf = null;
 
         if (!this.modalEl || this.stageCards.length === 0) return;
         this._bindEvents();
@@ -475,6 +518,14 @@ export class StageController {
         window.clearTimeout(this.shotSwapTimer);
         this.modalContentEl?.classList.remove('is-swapping');
         this.viewportEl?.classList.remove('is-swapping');
+    }
+
+    _clearVisibilityTimers() {
+        window.clearTimeout(this.closeTimer);
+        if (this.openRaf) {
+            window.cancelAnimationFrame(this.openRaf);
+            this.openRaf = null;
+        }
     }
 
     _bindEvents() {
@@ -523,8 +574,8 @@ export class StageController {
             });
         });
 
-        this.prevShotBtn?.addEventListener('click', () => this.stepShot(-1));
-        this.nextShotBtn?.addEventListener('click', () => this.stepShot(1));
+        this.prevShotBtn?.addEventListener('click', () => this.stepShot(-1, true));
+        this.nextShotBtn?.addEventListener('click', () => this.stepShot(1, true));
 
         this.prevStageBtn?.addEventListener('click', () => {
             const nextIdx = (this.activeStageIndex - 1 + STAGES.length) % STAGES.length;
@@ -541,16 +592,16 @@ export class StageController {
 
             if (e.key === 'Escape') {
                 e.preventDefault();
-                this.close();
+                this.close(false, true);
                 return;
             }
 
             if (e.key === 'ArrowLeft') {
                 e.preventDefault();
-                this.stepShot(-1);
+                this.stepShot(-1, false);
             } else if (e.key === 'ArrowRight') {
                 e.preventDefault();
-                this.stepShot(1);
+                this.stepShot(1, false);
             }
         });
     }
@@ -565,6 +616,7 @@ export class StageController {
     openStageByIndex(idx) {
         if (idx < 0 || idx >= STAGES.length) return;
         this._clearSwapTimers();
+        this._clearVisibilityTimers();
         this.activeStageIndex = idx;
         this.activeShotIndex = 0;
 
@@ -576,12 +628,23 @@ export class StageController {
         if (this.modalScrollEl) this.modalScrollEl.scrollTop = 0;
         this.isOpen = true;
         document.body.classList.add('stage-open');
+
+        if (this.prefersReducedMotion) {
+            this.modalEl.classList.add('is-open');
+        } else {
+            this.openRaf = window.requestAnimationFrame(() => {
+                this.openRaf = null;
+                this.modalEl?.classList.add('is-open');
+            });
+        }
+
         this.closeBtn?.focus({ preventScroll: true });
     }
 
     switchStageInModal(idx) {
         if (idx < 0 || idx >= STAGES.length) return;
         this._clearSwapTimers();
+        this._clearVisibilityTimers();
         this.activeStageIndex = idx;
         this.activeShotIndex = 0;
         this.audio?.playStageSelect?.();
@@ -589,6 +652,7 @@ export class StageController {
         const applyStage = () => {
             this._renderStageModal();
             this.modalEl.hidden = false;
+            this.modalEl.classList.add('is-open');
             if (this.modalScrollEl) this.modalScrollEl.scrollTop = 0;
             this.isOpen = true;
             document.body.classList.add('stage-open');
@@ -601,7 +665,7 @@ export class StageController {
         }
 
         this.modalContentEl.classList.add('is-swapping');
-        this.swapTimer = window.setTimeout(applyStage, 95);
+        this.swapTimer = window.setTimeout(applyStage, 90);
     }
 
     _renderStageModal() {
@@ -635,16 +699,15 @@ export class StageController {
             this.modalHighlightsEl.appendChild(li);
         });
 
-        // Tech Tags
+        // Stack items (dot-separated list matching main page Technical Skills)
         this.modalTechEl.innerHTML = '';
-        stage.tech.forEach((tag, idx) => {
-            const span = document.createElement('span');
-            span.className = 'px-tag' + (idx === 0 ? ' px-tag--amber' : '');
-            span.textContent = tag;
-            this.modalTechEl.appendChild(span);
+        stage.tech.forEach((tag) => {
+            const li = document.createElement('li');
+            li.textContent = tag;
+            this.modalTechEl.appendChild(li);
         });
 
-        // Conditional GitHub Link (or Private Repo badge when unavailable)
+        // Conditional GitHub Link (or quiet private-repo status)
         this.modalRepoSlotEl.innerHTML = '';
         if (stage.githubUrl) {
             const link = document.createElement('a');
@@ -652,21 +715,23 @@ export class StageController {
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
             link.className = 'btn-solid';
-            link.innerHTML = '<i class="fab fa-github" aria-hidden="true"></i><span>View on GitHub</span><span aria-hidden="true">↗</span>';
+            link.innerHTML = '<span>View on GitHub</span><span aria-hidden="true">↗</span>';
             this.modalRepoSlotEl.appendChild(link);
         } else {
-            const badge = document.createElement('div');
-            badge.className = 'stage-private-badge';
-            badge.innerHTML = '<i class="fas fa-lock" aria-hidden="true"></i><span>Private repository · Source restricted</span>';
-            this.modalRepoSlotEl.appendChild(badge);
+            const status = document.createElement('span');
+            status.className = 'stage-private-status';
+            status.innerHTML = '<span class="stage-private-dot" aria-hidden="true"></span><span>Private repository · Source restricted</span>';
+            this.modalRepoSlotEl.appendChild(status);
         }
 
-        // Gallery Thumbnails
+        // Gallery View Tabs
         this.thumbsEl.innerHTML = '';
         stage.screenshots.forEach((shot, idx) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'stage-thumb-btn';
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', idx === this.activeShotIndex ? 'true' : 'false');
             btn.textContent = `0${idx + 1} · ${shot.label}`;
             btn.addEventListener('click', () => {
                 if (idx === this.activeShotIndex) return;
@@ -688,9 +753,15 @@ export class StageController {
         this.captureCountEl.textContent = `0${this.activeShotIndex + 1} / 0${shots.length}`;
         this.captureCaptionEl.textContent = shot.caption;
 
+        const hasMultipleShots = shots.length > 1;
+        if (this.prevShotBtn) this.prevShotBtn.hidden = !hasMultipleShots;
+        if (this.nextShotBtn) this.nextShotBtn.hidden = !hasMultipleShots;
+
         const thumbButtons = this.thumbsEl.querySelectorAll('.stage-thumb-btn');
         thumbButtons.forEach((btn, idx) => {
-            btn.classList.toggle('is-active', idx === this.activeShotIndex);
+            const isActive = idx === this.activeShotIndex;
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
 
         const mountMedia = () => {
@@ -723,20 +794,33 @@ export class StageController {
         this.shotSwapTimer = window.setTimeout(mountMedia, 85);
     }
 
-    stepShot(delta) {
+    stepShot(delta, animate = true) {
         const shots = STAGES[this.activeStageIndex].screenshots;
         this.activeShotIndex = (this.activeShotIndex + delta + shots.length) % shots.length;
         this.audio?.playMenuHover?.();
-        this._renderActiveShot(true);
+        this._renderActiveShot(animate);
     }
 
-    close(silent = false) {
+    close(silent = false, instant = false) {
         this._clearSwapTimers();
+        this._clearVisibilityTimers();
         const wasOpen = this.isOpen;
         this.isOpen = false;
 
-        if (this.modalEl) this.modalEl.hidden = true;
         document.body.classList.remove('stage-open');
+
+        if (this.modalEl) {
+            this.modalEl.classList.remove('is-open');
+            if (instant || this.prefersReducedMotion) {
+                this.modalEl.hidden = true;
+            } else {
+                this.closeTimer = window.setTimeout(() => {
+                    if (!this.isOpen && this.modalEl) {
+                        this.modalEl.hidden = true;
+                    }
+                }, 170);
+            }
+        }
 
         if (wasOpen && !silent) {
             this.audio?.playStageClose?.();

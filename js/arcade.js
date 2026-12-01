@@ -1,6 +1,6 @@
 import { ArcadeCabinet3D } from './cabinet3d.js?v=7';
 import { RetroShaderBg } from './shaders8bit.js?v=6';
-import { StageController } from './stages.js?v=6';
+import { StageController } from './stages.js?v=12';
 import { MailBeamController } from './mailbeam.js?v=6';
 
 /* ======================================================================
