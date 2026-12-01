@@ -660,61 +660,161 @@ export class ArcadeCabinet3D {
 
     _drawPortfolioPreviewScreen() {
         const ctx = this.crtCtx;
-        ctx.fillStyle = '#06060a';
+        const sans = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        const mono = "'JetBrains Mono', ui-monospace, monospace";
+
+        const roundRect = (x, y, w, h, r) => {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        };
+
+        // Main void background
+        ctx.fillStyle = '#07080c';
         ctx.fillRect(0, 0, 512, 384);
 
-        // Top HUD bar
-        ctx.fillStyle = '#0d0f17';
-        ctx.fillRect(16, 16, 480, 34);
-        ctx.strokeStyle = '#ffb000';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(16, 16, 480, 34);
+        // Subtle ambient top glow
+        const glow = ctx.createRadialGradient(256, 70, 10, 256, 120, 260);
+        glow.addColorStop(0, 'rgba(56, 246, 255, 0.06)');
+        glow.addColorStop(1, 'rgba(7, 8, 12, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 512, 384);
 
+        // Minimal Top Navigation Bar
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.94)';
+        ctx.fillRect(0, 0, 512, 42);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.fillRect(0, 41, 512, 1);
+
+        // Brand mark + name
         ctx.fillStyle = '#ffb000';
-        ctx.font = 'bold 14px monospace';
+        ctx.fillRect(36, 18, 6, 6);
+        ctx.fillStyle = '#f2ede2';
+        ctx.font = `600 12px ${sans}`;
         ctx.textAlign = 'left';
-        ctx.fillText('P1: J.Z. DURAN', 28, 38);
-        ctx.fillStyle = '#38f6ff';
-        ctx.textAlign = 'right';
-        ctx.fillText('BSCS 2027 // PH', 484, 38);
+        ctx.fillText('Josef Duran', 49, 25);
 
-        // Main Dossier Frame
-        ctx.fillStyle = '#0d0f17';
-        ctx.fillRect(24, 72, 464, 286);
-        ctx.strokeStyle = '#38f6ff';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(24, 72, 464, 286);
+        // Center nav links
+        ctx.fillStyle = '#7e8698';
+        ctx.font = `500 9.5px ${mono}`;
+        ctx.fillText('Work   Skills   Background   Contact', 154, 24);
 
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#4ade80';
-        ctx.font = 'bold 13px monospace';
-        ctx.fillText('● STATUS: READY TO DEPLOY', 44, 108);
+        // Right utility chips
+        roundRect(388, 12, 46, 18, 3);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#b6bdcc';
+        ctx.font = `500 8px ${mono}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('CRT', 411, 24);
 
-        ctx.fillStyle = '#f3ebd8';
-        ctx.font = 'bold 28px monospace';
-        ctx.fillText('JOSEF ZEDRIL DURAN', 44, 152);
-
+        roundRect(440, 12, 44, 18, 3);
+        ctx.fillStyle = 'rgba(255, 176, 0, 0.06)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 176, 0, 0.35)';
+        ctx.stroke();
         ctx.fillStyle = '#ffb000';
-        ctx.font = 'bold 16px monospace';
-        ctx.fillText('FULL-STACK // SYSTEMS // NLP', 44, 184);
+        ctx.fillText('3D', 462, 24);
+
+        // Hero Section
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#7e8698';
+        ctx.font = `500 10px ${mono}`;
+        ctx.fillText("Pampanga, PH  /  B.S. Computer Science '27", 38, 86);
+
+        // Hero Display Name + Amber Typewriter Caret
+        ctx.fillStyle = '#f2ede2';
+        ctx.font = `600 30px ${sans}`;
+        const heroName = 'Josef Zedril Duran';
+        ctx.fillText(heroName, 36, 126);
+        const nameW = ctx.measureText(heroName).width;
+        ctx.fillStyle = '#ffb000';
+        ctx.fillRect(39 + nameW, 101, 2.5, 27);
+
+        // Lead + Summary lines
+        ctx.fillStyle = '#e6e1d6';
+        ctx.font = `500 13px ${sans}`;
+        ctx.fillText('Software developer building full-stack web apps,', 38, 156);
+        ctx.fillText('applied NLP services, and C++ systems.', 38, 175);
 
         ctx.fillStyle = '#9ca3b8';
-        ctx.font = '13px monospace';
-        ctx.fillText('PYTHON • REACTJS • C++ • BERT • DOCKER', 44, 224);
-        ctx.fillText('3RD PLACE — ZERO TO HERO HACKATHON', 44, 250);
+        ctx.font = `400 10.5px ${sans}`;
+        ctx.fillText('Pampanga State University · 3rd Place Zero to Hero Hackathon', 38, 200);
 
-        // Pixel CTA preview buttons
+        // Action Row (Solid button + Copy email pill + GitHub link)
+        roundRect(38, 218, 114, 28, 5);
+        ctx.fillStyle = '#f2ede2';
+        ctx.fill();
+        ctx.fillStyle = '#07080c';
+        ctx.font = `600 10.5px ${sans}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Selected Work ↓', 95, 236);
+
+        roundRect(160, 218, 168, 28, 5);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#b6bdcc';
+        ctx.font = `500 9.5px ${mono}`;
+        ctx.fillText('Thenotzedbutzed@gmail.com', 244, 235);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#7e8698';
+        ctx.font = `500 10px ${mono}`;
+        ctx.fillText('GitHub ↗', 340, 235);
+
+        // 01 Projects Ledger Preview below fold
+        ctx.fillStyle = '#7e8698';
+        ctx.font = `500 9.5px ${mono}`;
+        ctx.fillText('01', 38, 286);
+        ctx.fillStyle = '#f2ede2';
+        ctx.font = `600 12.5px ${sans}`;
+        ctx.fillText('Projects', 58, 286);
+
+        // First project row hairline + content
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.fillRect(38, 298, 436, 1);
+
         ctx.fillStyle = '#ffb000';
-        ctx.fillRect(44, 288, 176, 40);
-        ctx.fillStyle = '#06060a';
-        ctx.font = 'bold 14px monospace';
-        ctx.fillText('ENTER SYSTEM >>', 58, 313);
+        ctx.font = `500 9.5px ${mono}`;
+        ctx.fillText('01', 38, 322);
+        ctx.fillStyle = '#f2ede2';
+        ctx.font = `600 12px ${sans}`;
+        ctx.fillText('Municipal Chatbot', 64, 322);
+        ctx.fillStyle = '#7e8698';
+        ctx.font = `500 9px ${mono}`;
+        ctx.fillText('AI & NLP', 184, 322);
+        ctx.textAlign = 'right';
+        ctx.fillText('Python · BERT · Flask  →', 474, 322);
 
-        ctx.strokeStyle = '#38f6ff';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(236, 288, 156, 40);
-        ctx.fillStyle = '#38f6ff';
-        ctx.fillText('VIEW QUESTS', 260, 313);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillRect(38, 338, 436, 1);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#7e8698';
+        ctx.font = `500 9.5px ${mono}`;
+        ctx.fillText('02', 38, 360);
+        ctx.fillStyle = '#d8d3c8';
+        ctx.font = `600 12px ${sans}`;
+        ctx.fillText('Hitchhikers', 64, 360);
+        ctx.fillStyle = '#7e8698';
+        ctx.font = `500 9px ${mono}`;
+        ctx.fillText('Spatial Web', 142, 360);
+        ctx.textAlign = 'right';
+        ctx.fillText('Mapping APIs · Docker  →', 474, 360);
 
         this.crtTexture.needsUpdate = true;
     }

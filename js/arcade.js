@@ -1,7 +1,7 @@
-import { ArcadeCabinet3D } from './cabinet3d.js';
-import { RetroShaderBg } from './shaders8bit.js';
-import { StageController } from './stages.js';
-import { MailBeamController } from './mailbeam.js';
+import { ArcadeCabinet3D } from './cabinet3d.js?v=7';
+import { RetroShaderBg } from './shaders8bit.js?v=6';
+import { StageController } from './stages.js?v=6';
+import { MailBeamController } from './mailbeam.js?v=6';
 
 /* ======================================================================
    Procedural Retro 8-Bit Web Audio Engine (Zero External Assets)
@@ -190,6 +190,111 @@ document.addEventListener('DOMContentLoaded', () => {
     const stageController = new StageController(audio);
     new MailBeamController(audio);
 
+    // Copy email button inside hero with subtle blur-masked crossfade
+    document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+        let resetTimer = null;
+        let swapTimer = null;
+        const emailAddr = 'Thenotzedbutzed@gmail.com';
+        const content = btn.querySelector('[data-copy-content]');
+        const label = btn.querySelector('[data-copy-label]');
+        const icon = btn.querySelector('i');
+
+        function swapState(copied) {
+            content?.classList.add('is-swapping');
+            window.clearTimeout(swapTimer);
+            swapTimer = window.setTimeout(() => {
+                if (copied) {
+                    btn.setAttribute('data-copied', 'true');
+                    if (label) label.textContent = 'Copied to clipboard';
+                    if (icon) icon.className = 'fas fa-check';
+                } else {
+                    btn.removeAttribute('data-copied');
+                    if (label) label.textContent = emailAddr;
+                    if (icon) icon.className = 'far fa-copy';
+                }
+                content?.classList.remove('is-swapping');
+            }, 90);
+        }
+
+        btn.addEventListener('click', async () => {
+            if (!btn.style.minWidth) {
+                btn.style.minWidth = `${btn.offsetWidth}px`;
+            }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(emailAddr);
+                }
+            } catch (_) {
+                // Clipboard unavailable in restricted context
+            }
+            audio.playMenuHover();
+            swapState(true);
+            window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(() => swapState(false), 1800);
+        });
+    });
+
+    /* ------------------------------------------------------------------
+       Zero-Layout-Shift Hero Name Typewriter
+       ------------------------------------------------------------------ */
+    const heroNameTypedEl = document.getElementById('hero-name-typed');
+    const heroNameCaretEl = document.getElementById('hero-name-caret');
+    const HERO_NAME_TEXT = heroNameTypedEl?.textContent?.trim() || 'Josef Zedril Duran';
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let typeTimers = [];
+
+    function clearTypeTimers() {
+        typeTimers.forEach((id) => window.clearTimeout(id));
+        typeTimers = [];
+    }
+
+    function resetHeroTypewriter() {
+        clearTypeTimers();
+        if (!heroNameTypedEl) return;
+        if (prefersReducedMotion) {
+            heroNameTypedEl.textContent = HERO_NAME_TEXT;
+            heroNameCaretEl?.classList.remove('is-typing', 'is-settling', 'is-done');
+            return;
+        }
+        heroNameTypedEl.textContent = '';
+        heroNameCaretEl?.classList.remove('is-typing', 'is-settling', 'is-done');
+    }
+
+    function playHeroTypewriter(initialDelay = 220) {
+        clearTypeTimers();
+        if (!heroNameTypedEl) return;
+
+        if (prefersReducedMotion) {
+            heroNameTypedEl.textContent = HERO_NAME_TEXT;
+            heroNameCaretEl?.classList.remove('is-typing', 'is-settling');
+            heroNameCaretEl?.classList.add('is-done');
+            return;
+        }
+
+        heroNameTypedEl.textContent = '';
+        heroNameCaretEl?.classList.remove('is-settling', 'is-done');
+        heroNameCaretEl?.classList.add('is-typing');
+
+        let cursor = 0;
+        const stepNext = () => {
+            cursor += 1;
+            heroNameTypedEl.textContent = HERO_NAME_TEXT.slice(0, cursor);
+
+            if (cursor < HERO_NAME_TEXT.length) {
+                const ch = HERO_NAME_TEXT[cursor - 1];
+                const delay = ch === ' ' ? 115 : 72 + ((cursor * 17) % 18);
+                typeTimers.push(window.setTimeout(stepNext, delay));
+            } else {
+                heroNameCaretEl?.classList.remove('is-typing');
+                heroNameCaretEl?.classList.add('is-settling');
+            }
+        };
+
+        typeTimers.push(window.setTimeout(stepNext, initialDelay));
+    }
+
+    resetHeroTypewriter();
+
     let cabinet = null;
     let entered = false;
     let fadeTimer = null;
@@ -214,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cabinet?.setPaused(true);
 
         body.classList.remove('arcade-locked');
-        body.classList.add('arcade-revealing');
+        body.classList.add('arcade-revealing', 'hero-entered');
         landing.classList.remove('state-running');
 
         if (immediate) {
@@ -222,9 +327,11 @@ document.addEventListener('DOMContentLoaded', () => {
             landing.classList.add('is-hidden');
             landing.classList.remove('is-fading-out');
             exitVeil?.classList.remove('is-active');
+            playHeroTypewriter(220);
         } else {
             landing.classList.add('is-fading-out');
             exitVeil?.classList.add('is-active');
+            playHeroTypewriter(580);
 
             window.setTimeout(() => {
                 exitVeil?.classList.remove('is-active');
@@ -266,13 +373,14 @@ document.addEventListener('DOMContentLoaded', () => {
         window.clearTimeout(fadeTimer);
         entered = false;
         stageController.close(true);
+        resetHeroTypewriter();
 
         window.scrollTo({ top: 0, behavior: 'instant' });
         if (window.location.hash) {
             history.replaceState(null, '', window.location.pathname + window.location.search);
         }
 
-        body.classList.remove('arcade-revealing');
+        body.classList.remove('arcade-revealing', 'hero-entered');
         body.classList.add('arcade-locked');
 
         landing.classList.remove('is-hidden', 'is-fading-out', 'state-running');

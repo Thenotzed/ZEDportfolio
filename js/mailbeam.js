@@ -1,36 +1,30 @@
 /* ==========================================================================
-   Mega Man Recall / Teleport Beam-Up Email Transmission Controller
+   Sonner-Inspired Email Dispatch & Confirmation Toast Controller
    ========================================================================== */
+
+const TOAST_DURATION_MS = 4800;
 
 export class MailBeamController {
     constructor(audio) {
         this.audio = audio;
-        this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        this.overlay = document.getElementById('mail-beam-overlay');
-        this.hudText = document.getElementById('mail-beam-hud');
         this.toast = document.getElementById('mail-beam-toast');
         this.toastEmail = document.getElementById('mail-toast-email');
         this.copyBtn = document.getElementById('mail-toast-copy');
+        this.copyLabel = document.getElementById('mail-toast-copy-label');
         this.closeBtn = document.getElementById('mail-toast-close');
 
-        this.isAnimating = false;
         this.currentEmail = '';
-        this.timers = [];
-        this.toastTimer = null;
+        this.isVisible = false;
+        this.isHovered = false;
+        this.remainingMs = TOAST_DURATION_MS;
+        this.timerStart = 0;
+        this.dismissTimer = null;
+        this.hideTimer = null;
+        this.copySwapTimer = null;
+        this.copyResetTimer = null;
 
         this._bindEvents();
-    }
-
-    _clearTimers() {
-        this.timers.forEach((id) => window.clearTimeout(id));
-        this.timers = [];
-    }
-
-    _schedule(fn, delay) {
-        const id = window.setTimeout(fn, delay);
-        this.timers.push(id);
-        return id;
     }
 
     _bindEvents() {
@@ -46,23 +40,80 @@ export class MailBeamController {
 
         this.copyBtn?.addEventListener('click', async () => {
             if (!this.currentEmail) return;
+            if (!this.copyBtn.style.minWidth) {
+                this.copyBtn.style.minWidth = `${this.copyBtn.offsetWidth}px`;
+            }
             try {
-                await navigator.clipboard.writeText(this.currentEmail);
-                this.audio?.playMenuHover?.();
-                const original = this.copyBtn.textContent;
-                this.copyBtn.textContent = 'COPIED!';
-                window.setTimeout(() => {
-                    if (this.copyBtn) this.copyBtn.textContent = original || 'COPY';
-                }, 1600);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(this.currentEmail);
+                }
             } catch (_) {
                 // Clipboard unavailable in restricted context
             }
+            this.audio?.playMenuHover?.();
+            this._swapCopyState(true);
+            window.clearTimeout(this.copyResetTimer);
+            this.copyResetTimer = window.setTimeout(() => this._swapCopyState(false), 1800);
         });
 
-        this.closeBtn?.addEventListener('click', () => {
-            window.clearTimeout(this.toastTimer);
-            if (this.toast) this.toast.hidden = true;
+        this.closeBtn?.addEventListener('click', () => this.dismiss());
+
+        // Sonner craft: pause auto-dismiss on hover or when tab loses visibility
+        this.toast?.addEventListener('mouseenter', () => {
+            this.isHovered = true;
+            this._pauseTimer();
         });
+
+        this.toast?.addEventListener('mouseleave', () => {
+            this.isHovered = false;
+            this._resumeTimer();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!this.isVisible) return;
+            if (document.hidden) {
+                this._pauseTimer();
+            } else if (!this.isHovered) {
+                this._resumeTimer();
+            }
+        });
+    }
+
+    _swapCopyState(copied) {
+        if (!this.copyBtn || !this.copyLabel) return;
+        this.copyLabel.classList.add('is-swapping');
+        window.clearTimeout(this.copySwapTimer);
+        this.copySwapTimer = window.setTimeout(() => {
+            if (copied) {
+                this.copyBtn.setAttribute('data-copied', 'true');
+                this.copyLabel.textContent = 'Copied';
+            } else {
+                this.copyBtn.removeAttribute('data-copied');
+                this.copyLabel.textContent = 'Copy';
+            }
+            this.copyLabel.classList.remove('is-swapping');
+        }, 85);
+    }
+
+    _startTimer(ms) {
+        window.clearTimeout(this.dismissTimer);
+        this.remainingMs = Math.max(800, ms);
+        this.timerStart = Date.now();
+        if (this.isHovered || document.hidden) return;
+        this.dismissTimer = window.setTimeout(() => this.dismiss(), this.remainingMs);
+    }
+
+    _pauseTimer() {
+        if (!this.dismissTimer) return;
+        window.clearTimeout(this.dismissTimer);
+        this.dismissTimer = null;
+        const elapsed = Date.now() - this.timerStart;
+        this.remainingMs = Math.max(800, this.remainingMs - elapsed);
+    }
+
+    _resumeTimer() {
+        if (!this.isVisible || this.isHovered || document.hidden) return;
+        this._startTimer(this.remainingMs);
     }
 
     _dispatchMailto(href, email) {
@@ -78,65 +129,49 @@ export class MailBeamController {
 
     _showToast(email) {
         if (!this.toast) return;
+        window.clearTimeout(this.hideTimer);
+        window.clearTimeout(this.copyResetTimer);
+
         this.currentEmail = email;
         if (this.toastEmail) this.toastEmail.textContent = email;
-        if (this.copyBtn) this.copyBtn.textContent = 'COPY';
-        this.toast.hidden = false;
+        if (this.copyBtn) this.copyBtn.removeAttribute('data-copied');
+        if (this.copyLabel) {
+            this.copyLabel.classList.remove('is-swapping');
+            this.copyLabel.textContent = 'Copy';
+        }
 
-        window.clearTimeout(this.toastTimer);
-        this.toastTimer = window.setTimeout(() => {
-            if (this.toast) this.toast.hidden = true;
-        }, 5000);
+        const alreadyShown = !this.toast.hidden && this.isVisible;
+        this.toast.hidden = false;
+        this.isVisible = true;
+
+        if (!alreadyShown) {
+            window.requestAnimationFrame(() => {
+                this.toast?.classList.add('is-visible');
+            });
+        }
+
+        this._startTimer(TOAST_DURATION_MS);
+    }
+
+    dismiss() {
+        if (!this.toast || !this.isVisible) return;
+        window.clearTimeout(this.dismissTimer);
+        this.dismissTimer = null;
+        this.isVisible = false;
+        this.toast.classList.remove('is-visible');
+
+        window.clearTimeout(this.hideTimer);
+        this.hideTimer = window.setTimeout(() => {
+            if (!this.isVisible && this.toast) {
+                this.toast.hidden = true;
+            }
+        }, 200);
     }
 
     trigger(href) {
-        if (this.isAnimating) return;
-
         const email = href.replace(/^mailto:/i, '').split('?')[0] || 'Thenotzedbutzed@gmail.com';
-        this.currentEmail = email;
-
-        if (this.prefersReducedMotion || !this.overlay) {
-            this.audio?.playLevelReady?.();
-            this._showToast(email);
-            window.setTimeout(() => {
-                this._dispatchMailto(href, email);
-            }, 180);
-            return;
-        }
-
-        this._clearTimers();
-        this.isAnimating = true;
-
-        // Reset animation classes cleanly and force reflow for replayability
-        this.overlay.classList.remove('phase-charge', 'phase-beam', 'phase-fade');
-        this.overlay.hidden = false;
-        void this.overlay.offsetWidth;
-
-        // Phase 1: Cover the pixel mail sprite in bright cyan-white energy
-        this.overlay.classList.add('phase-charge');
-        if (this.hudText) this.hudText.textContent = 'CHARGING UPLINK...';
-        this.audio?.playTeleportCharge?.();
-
-        // Phase 2: Morph into Mega Man vertical light bolt & beam straight upward
-        this._schedule(() => {
-            this.overlay.classList.remove('phase-charge');
-            this.overlay.classList.add('phase-beam');
-            if (this.hudText) this.hudText.textContent = '▲ BEAMING EMAIL SIGNAL...';
-            this.audio?.playTeleportBeamUp?.();
-        }, 340);
-
-        // Phase 3: Signal complete -> dispatch mailto & reveal confirmation toast
-        this._schedule(() => {
-            this.overlay.classList.add('phase-fade');
-            this._showToast(email);
-            this._dispatchMailto(href, email);
-        }, 920);
-
-        // Clean hide after fade
-        this._schedule(() => {
-            this.overlay.hidden = true;
-            this.overlay.classList.remove('phase-charge', 'phase-beam', 'phase-fade');
-            this.isAnimating = false;
-        }, 1150);
+        this.audio?.playMenuHover?.();
+        this._showToast(email);
+        this._dispatchMailto(href, email);
     }
 }
