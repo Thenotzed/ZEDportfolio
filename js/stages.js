@@ -203,6 +203,12 @@ export const STAGES = [
                 mockupKey: 'hitchhikers-map',
                 label: 'Mobile SOS & Hotlines Map',
                 caption: 'SOSPampanga Android interface showing San Fernando emergency hotlines (PNP, BFP, CDRRMO), live GPS coordinates, and the hold-to-call SOS trigger.'
+            },
+            {
+                src: 'assets/stages/sospampanga/app-inventor-blocks.jpg',
+                mockupKey: 'hitchhikers-docker',
+                label: 'MIT App Inventor Logic',
+                caption: 'Client-side MIT App Inventor block architecture handling GPS location listeners, map pin updates, and live emergency alert dispatches.'
             }
         ]
     }

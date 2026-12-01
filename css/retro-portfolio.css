@@ -1171,8 +1171,10 @@ body.hero-entered .hero-cta-row {
 }
 
 .stage-modal-scroll {
+    min-width: 0;
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
@@ -1196,6 +1198,7 @@ body.hero-entered .hero-cta-row {
 }
 
 .stage-modal-content {
+    width: 100%;
     max-width: 740px;
     margin: 0 auto;
     padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2rem) 2.5rem;
@@ -1209,7 +1212,9 @@ body.hero-entered .hero-cta-row {
 
 /* Right Projects Switcher Sidebar (mirrors main page .project-row hairline ledger) */
 .stage-modal-sidebar {
+    min-width: 0;
     min-height: 0;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     border-left: 1px solid var(--hairline);
@@ -1721,12 +1726,13 @@ body.hero-entered .hero-cta-row {
 
 @media (max-width: 1040px) {
     .stage-modal-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto minmax(0, 1fr);
     }
 
     .stage-modal-sidebar {
         order: -1;
+        width: 100%;
         border-left: 0;
         border-bottom: 1px solid var(--hairline);
     }
@@ -1736,14 +1742,16 @@ body.hero-entered .hero-cta-row {
     }
 
     .stage-modal-sidebar-list {
+        width: 100%;
         flex-direction: row;
         overflow-x: auto;
         overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
     }
 
     .modal-proj-btn {
         flex: 0 0 auto;
-        min-width: 175px;
+        min-width: 160px;
         border-bottom: 0;
         border-right: 1px solid var(--hairline);
         padding: 0.72rem 0.9rem;
@@ -1765,7 +1773,7 @@ body.hero-entered .hero-cta-row {
 
 @media (max-width: 720px) {
     .stage-ledger-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.45rem;
     }
 
