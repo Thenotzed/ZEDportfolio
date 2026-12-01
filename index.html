@@ -1,175 +1,707 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Developer Portfolio</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Josef Zedril Duran // Computer Science Developer</title>
+
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Retro 8-Bit & Terminal Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <!-- Three.js ES Module Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+        }
+    }
+    </script>
+
+    <!-- Stylesheets & Module Orchestrator -->
+    <link rel="stylesheet" href="css/arcade.css">
+    <link rel="stylesheet" href="css/retro-portfolio.css">
+    <script type="module" src="js/arcade.js"></script>
 </head>
-<body class="bg-slate-900 text-slate-100 font-sans antialiased selection:bg-teal-300 selection:text-teal-900">
+<body class="arcade-locked crt-fx-high">
 
-    <!-- Navigation -->
-    <nav class="fixed top-0 left-0 right-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
-        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
-            <a href="#" class="font-bold text-xl tracking-tight text-white">dev<span class="text-teal-400">.portfolio</span></a>
-            <div class="space-x-6 text-sm font-medium text-slate-400">
-                <a href="#about" class="hover:text-teal-400 transition">About</a>
-                <a href="#projects" class="hover:text-teal-400 transition">Projects</a>
-                <a href="#skills" class="hover:text-teal-400 transition">Skills</a>
-                <a href="#contact" class="hover:text-teal-400 transition">Contact</a>
+    <!-- ================================================================== -->
+    <!-- Pitch-Black 3D Arcade Cabinet Opening Stage                        -->
+    <!-- ================================================================== -->
+    <div id="arcade-landing" role="dialog" aria-modal="true" aria-label="Interactive 3D Arcade Portfolio Entrance">
+        <canvas id="arcade-3d-canvas" aria-label="3D Illuminated Arcade Cabinet"></canvas>
+
+        <!-- Minimal Top-Right Utility HUD -->
+        <div class="arcade-hud">
+            <button id="sfx-toggle-btn" type="button" class="hud-pill" aria-pressed="true" title="Toggle 8-Bit Sound Effects">
+                <span class="sfx-dot" aria-hidden="true"></span>
+                <span id="sfx-toggle-label">SFX ON</span>
+            </button>
+            <button id="skip-intro-btn" type="button" class="hud-pill" title="Skip Intro (Esc)">
+                <span>SKIP</span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- Bottom-Center Tactile Coin Prompt -->
+        <div class="arcade-bottom-cta">
+            <button id="insert-coin-btn" type="button">
+                <i class="fas fa-coins" aria-hidden="true"></i>
+                <span id="insert-coin-label">INSERT COIN</span>
+            </button>
+            <div class="arcade-cta-hint">
+                Click the 3D cabinet or press <kbd>ENTER</kbd> to power on CRT
             </div>
         </div>
-    </nav>
 
-    <!-- Hero / About Section -->
-    <section id="about" class="min-h-screen flex items-center justify-center pt-20">
-        <div class="max-w-5xl mx-auto px-6 py-12 text-center md:text-left md:flex items-center gap-12">
-            <div class="space-y-6 flex-1">
-                <div class="inline-block px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-semibold tracking-wide">
-                    Available for work
+        <!-- Graceful WebGL Fallback Notice -->
+        <div id="webgl-fallback-notice" class="webgl-fallback-notice" hidden>
+            3D WebGL unavailable — press <strong>INSERT COIN</strong> or <strong>SKIP</strong> to enter portfolio.
+        </div>
+    </div>
+
+    <!-- Brief CRT Phosphor Flash Veil During Camera Entry -->
+    <div id="crt-exit-veil" aria-hidden="true"></div>
+
+    <!-- ================================================================== -->
+    <!-- Main 8-Bit Hardware OS Portfolio                                   -->
+    <!-- ================================================================== -->
+    <div id="portfolio-root">
+        <canvas id="retro-shader-bg" aria-hidden="true"></canvas>
+        <div class="crt-scanline-overlay" aria-hidden="true"></div>
+
+        <!-- Fixed Top Arcade HUD Navbar -->
+        <nav class="hud-nav" aria-label="Primary Navigation">
+            <div class="hud-nav-inner">
+                <a href="#about" class="hud-brand">
+                    <span class="hud-brand-dot" aria-hidden="true"></span>
+                    <span>JZD</span><span class="hud-brand-full"> // P1</span>
+                </a>
+
+                <div class="hud-links">
+                    <a href="#about" class="hud-nav-link hud-link-hide-xs">Dossier</a>
+                    <a href="#projects" class="hud-nav-link">Projects</a>
+                    <a href="#skills" class="hud-nav-link">Skills</a>
+                    <a href="#trophies" class="hud-nav-link">Awards</a>
+                    <a href="#contact" class="hud-nav-link">Contact</a>
                 </div>
-                <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-slate-100">
-                    Full-Stack Developer <br>
-                    <span class="text-teal-400">building Web Solutions.</span>
-                </h1>
-                <p class="text-slate-400 text-lg max-w-xl">
-                    I focus on responsive web applications, robust backends, and clean UI architecture. Passionate about solving complex problems with scalable code.
-                </p>
-                
-                <!-- CTAs & Social Links -->
-                <div class="flex flex-wrap gap-4 items-center justify-center md:justify-start pt-2">
-                    <a href="#projects" class="px-6 py-3 bg-teal-400 text-slate-950 font-semibold rounded-lg hover:bg-teal-300 transition shadow-lg shadow-teal-500/10">
-                        View Projects
-                    </a>
-                    <a href="#contact" class="px-6 py-3 border border-slate-700 text-slate-300 font-semibold rounded-lg hover:bg-slate-800 transition">
-                        Get in Touch
-                    </a>
-                    <div class="flex gap-4 items-center text-xl text-slate-400 pl-2">
-                        <a href="https://github.com" target="_blank" class="hover:text-teal-400 transition" aria-label="GitHub"><i class="fab font-brands fa-github"></i></a>
-                        <a href="https://linkedin.com" target="_blank" class="hover:text-teal-400 transition" aria-label="LinkedIn"><i class="fab font-brands fa-linkedin"></i></a>
-                        <a href="mailto:email@example.com" class="hover:text-teal-400 transition" aria-label="Email"><i class="fas fa-envelope"></i></a>
-                    </div>
+
+                <div class="hud-actions">
+                    <button id="crt-fx-btn" type="button" class="hud-chip-btn" title="Cycle 8-Bit Shader &amp; CRT Scanlines">
+                        <span id="crt-fx-label">CRT: HIGH</span>
+                    </button>
+                    <button id="replay-intro-btn" type="button" class="hud-chip-btn hud-chip-btn--amber" title="Replay 3D Arcade Cabinet Intro">
+                        <i class="fas fa-gamepad" aria-hidden="true"></i>
+                        <span class="hud-chip-label-hide-xs">Cabinet</span>
+                    </button>
                 </div>
             </div>
-        </div>
-    </section>
+        </nav>
 
-    <!-- Projects Section -->
-    <section id="projects" class="py-20 border-t border-slate-800">
-        <div class="max-w-5xl mx-auto px-6">
-            <h2 class="text-3xl font-bold tracking-tight text-slate-100 mb-2">Featured Projects</h2>
-            <p class="text-slate-400 mb-12">A selection of recent development work and web applications.</p>
+        <main class="retro-shell">
 
-            <div class="grid md:grid-cols-2 gap-8">
-                <!-- Project Card 1 -->
-                <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6 flex flex-col justify-between hover:border-slate-600 transition">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-xl font-bold text-slate-100">Municipal Service Platform</h3>
-                            <div class="flex gap-3 text-slate-400">
-                                <a href="#" class="hover:text-teal-400 transition" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                                <a href="#" class="hover:text-teal-400 transition" aria-label="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+            <!-- ========================================================== -->
+            <!-- HERO // PLAYER DOSSIER (#about)                            -->
+            <!-- ========================================================== -->
+            <section id="about" class="hero-section">
+                <div class="retro-container">
+                    <div class="dossier-grid">
+                        <!-- Primary Player Intro Panel -->
+                        <div class="px-panel px-panel--highlight">
+                            <div class="px-panel-bar">
+                                <span>SYS // PLAYER 1 DOSSIER</span>
+                                <span>BSCS '27</span>
+                            </div>
+                            <div class="px-panel-body">
+                                <div class="status-badge">
+                                    <span class="status-led" aria-hidden="true"></span>
+                                    <span>ONLINE // READY FOR DEPLOYMENT</span>
+                                </div>
+
+                                <h1 class="hero-name">
+                                    Josef Zedril <span>Duran</span>
+                                </h1>
+                                <p class="hero-role">
+                                    Computer Science Developer • Full-Stack, Systems &amp; NLP
+                                </p>
+                                <p class="hero-summary">
+                                    Results-driven Computer Science developer with hands-on experience building full-stack web applications, custom software solutions, and machine learning models. Skilled in Python, ReactJS, JavaScript, C++, and PHP, with a strong background in API integration, database management, and natural language processing—delivering end-to-end projects from local government AI inquiry systems to real-time data sync desktop software.
+                                </p>
+
+                                <div class="hero-cta-row">
+                                    <a href="#projects" class="px-btn px-btn--primary">
+                                        <span>VIEW PROJECTS</span>
+                                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="#contact" class="px-btn">
+                                        <span>SEND MESSAGE</span>
+                                    </a>
+                                    <div class="hero-icon-links">
+                                        <a href="https://github.com/Thenotzed" target="_blank" rel="noopener noreferrer" class="px-icon-btn" aria-label="GitHub Profile (github.com/Thenotzed)">
+                                            <i class="fab fa-github" aria-hidden="true"></i>
+                                        </a>
+                                        <a href="mailto:Thenotzedbutzed@gmail.com" class="px-icon-btn" aria-label="Email Josef Zedril Duran">
+                                            <i class="fas fa-envelope" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <p class="text-slate-400 text-sm mb-6">
-                            Web portal featuring classification endpoints, dynamic status management, and an interactive frontend dashboard.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="text-xs bg-teal-400/10 text-teal-300 px-2.5 py-1 rounded-md font-mono">React</span>
-                        <span class="text-xs bg-teal-400/10 text-teal-300 px-2.5 py-1 rounded-md font-mono">Flask</span>
-                        <span class="text-xs bg-teal-400/10 text-teal-300 px-2.5 py-1 rounded-md font-mono">Firebase</span>
+
+                        <!-- Side Character Stat Card -->
+                        <aside class="px-panel" aria-label="Developer Profile Summary">
+                            <div class="px-panel-bar">
+                                <span>ROM // METADATA</span>
+                                <span>LVL 04</span>
+                            </div>
+                            <div class="px-panel-body char-specs">
+                                <div class="spec-row">
+                                    <span class="spec-label">BASE LOCATION</span>
+                                    <span class="spec-value">Pampanga, Philippines</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">EDUCATION</span>
+                                    <span class="spec-value spec-value--cyan">BS Computer Science • Pampanga State University (2027)</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">CORE STACK</span>
+                                    <span class="spec-value">Python, ReactJS, C++, PHP, Docker, Oracle DB</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">LATEST TROPHY</span>
+                                    <span class="spec-value spec-value--amber">3rd Place — Zero to Hero Hackathon (Crinkle Robotics &amp; DEVCON Manila)</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">GITHUB</span>
+                                    <a href="https://github.com/Thenotzed" target="_blank" rel="noopener noreferrer" class="spec-value spec-value--cyan">github.com/Thenotzed</a>
+                                </div>
+                            </div>
+                        </aside>
                     </div>
                 </div>
+            </section>
 
-                <!-- Project Card 2 -->
-                <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6 flex flex-col justify-between hover:border-slate-600 transition">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-xl font-bold text-slate-100">Real-Time Metrics App</h3>
-                            <div class="flex gap-3 text-slate-400">
-                                <a href="#" class="hover:text-teal-400 transition" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                                <a href="#" class="hover:text-teal-400 transition" aria-label="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+            <div class="px-dither-divider" aria-hidden="true"></div>
+
+            <!-- ========================================================== -->
+            <!-- FEATURED PROJECTS // STAGE SELECT (#projects)              -->
+            <!-- ========================================================== -->
+            <section id="projects" class="section-block">
+                <div class="retro-container">
+                    <div class="section-header">
+                        <span class="section-kicker">CARTRIDGE SELECT // 03 STAGES</span>
+                        <h2 class="section-title">Featured <span>Projects</span></h2>
+                        <p class="section-desc">
+                            Select a stage cartridge below to load its level briefing and UI showcase.
+                        </p>
+                    </div>
+
+                    <div class="projects-grid">
+                        <!-- Stage 01: Municipal Chatbot -->
+                        <button type="button" class="px-panel stage-tab-card" data-stage-id="municipal-chatbot">
+                            <span class="px-panel-bar">
+                                <span>STAGE 01</span>
+                                <span>AI / NLP</span>
+                            </span>
+                            <span class="stage-tab-body">
+                                <span>
+                                    <span class="stage-tab-title" style="display:block;">Municipal Chatbot</span>
+                                    <span class="stage-tab-subtitle" style="display:block;">Machine Learning &amp; NLP Project</span>
+                                </span>
+                                <span class="stage-tab-prompt">
+                                    <span>PRESS TO LOAD STAGE</span>
+                                    <span class="stage-tab-arrow" aria-hidden="true">▶</span>
+                                </span>
+                            </span>
+                        </button>
+
+                        <!-- Stage 02: Hitchhikers -->
+                        <button type="button" class="px-panel stage-tab-card" data-stage-id="hitchhikers">
+                            <span class="px-panel-bar">
+                                <span>STAGE 02</span>
+                                <span>SPATIAL WEB</span>
+                            </span>
+                            <span class="stage-tab-body">
+                                <span>
+                                    <span class="stage-tab-title" style="display:block;">Hitchhikers</span>
+                                    <span class="stage-tab-subtitle" style="display:block;">Carpooling &amp; Mapping Platform</span>
+                                </span>
+                                <span class="stage-tab-prompt">
+                                    <span>PRESS TO LOAD STAGE</span>
+                                    <span class="stage-tab-arrow" aria-hidden="true">▶</span>
+                                </span>
+                            </span>
+                        </button>
+
+                        <!-- Stage 03: Smilesys -->
+                        <button type="button" class="px-panel stage-tab-card" data-stage-id="smilesys">
+                            <span class="px-panel-bar">
+                                <span>STAGE 03</span>
+                                <span>SYSTEMS / iOS</span>
+                            </span>
+                            <span class="stage-tab-body">
+                                <span>
+                                    <span class="stage-tab-title" style="display:block;">Smilesys</span>
+                                    <span class="stage-tab-subtitle" style="display:block;">Dental Patient Management System</span>
+                                </span>
+                                <span class="stage-tab-prompt">
+                                    <span>PRESS TO LOAD STAGE</span>
+                                    <span class="stage-tab-arrow" aria-hidden="true">▶</span>
+                                </span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="px-dither-divider" aria-hidden="true"></div>
+
+            <!-- ========================================================== -->
+            <!-- TECHNICAL SKILLS // 8-BIT STAT MATRIX (#skills)            -->
+            <!-- ========================================================== -->
+            <section id="skills" class="section-block">
+                <div class="retro-container">
+                    <div class="section-header">
+                        <span class="section-kicker">CHARACTER STATS // LOADOUT</span>
+                        <h2 class="section-title">Technical <span>Skills</span></h2>
+                        <p class="section-desc">
+                            Languages, frameworks, infrastructure tools, and engineering disciplines used across web, systems, and machine learning builds.
+                        </p>
+                    </div>
+
+                    <div class="skills-grid">
+                        <!-- Languages -->
+                        <div class="px-panel">
+                            <div class="px-panel-bar">
+                                <span>ATTR 01 // LANGUAGES</span>
+                                <span>7 MODULES</span>
+                            </div>
+                            <div class="px-panel-body">
+                                <div class="skill-meter-list">
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">Python</span>
+                                        <div class="px-meter" aria-label="9 out of 10">
+                                            <span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">JavaScript</span>
+                                        <div class="px-meter" aria-label="9 out of 10">
+                                            <span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">C++</span>
+                                        <div class="px-meter" aria-label="8 out of 10">
+                                            <span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">PHP &amp; SQL</span>
+                                        <div class="px-meter" aria-label="8 out of 10">
+                                            <span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-tag-list">
+                                    <span class="px-tag">Python</span>
+                                    <span class="px-tag">JavaScript</span>
+                                    <span class="px-tag">C++</span>
+                                    <span class="px-tag">PHP</span>
+                                    <span class="px-tag">SQL</span>
+                                    <span class="px-tag">HTML5</span>
+                                    <span class="px-tag">CSS3</span>
+                                </div>
                             </div>
                         </div>
-                        <p class="text-slate-400 text-sm mb-6">
-                            A browser-based tracking system storing client metrics in LocalStorage with customized CSS animations.
+
+                        <!-- Frameworks & Libraries -->
+                        <div class="px-panel">
+                            <div class="px-panel-bar">
+                                <span>ATTR 02 // FRAMEWORKS &amp; AI</span>
+                                <span>4 MODULES</span>
+                            </div>
+                            <div class="px-panel-body">
+                                <div class="skill-meter-list">
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">ReactJS</span>
+                                        <div class="px-meter" aria-label="9 out of 10">
+                                            <span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">Flask</span>
+                                        <div class="px-meter" aria-label="9 out of 10">
+                                            <span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">BERT (Transformers/NLP)</span>
+                                        <div class="px-meter" aria-label="8 out of 10">
+                                            <span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">Tailwind CSS</span>
+                                        <div class="px-meter" aria-label="9 out of 10">
+                                            <span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-tag-list">
+                                    <span class="px-tag px-tag--cyan">ReactJS</span>
+                                    <span class="px-tag px-tag--cyan">Flask</span>
+                                    <span class="px-tag px-tag--amber">BERT NLP</span>
+                                    <span class="px-tag">Tailwind CSS</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tools & Platforms -->
+                        <div class="px-panel">
+                            <div class="px-panel-bar">
+                                <span>ATTR 03 // TOOLS &amp; PLATFORMS</span>
+                                <span>7 MODULES</span>
+                            </div>
+                            <div class="px-panel-body">
+                                <div class="skill-meter-list">
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">Docker &amp; Linux</span>
+                                        <div class="px-meter" aria-label="8 out of 10">
+                                            <span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">Oracle DB &amp; Firestore</span>
+                                        <div class="px-meter" aria-label="8 out of 10">
+                                            <span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">Git / GitHub &amp; REST APIs</span>
+                                        <div class="px-meter" aria-label="9 out of 10">
+                                            <span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-tag-list">
+                                    <span class="px-tag px-tag--cyan">Docker</span>
+                                    <span class="px-tag">Git &amp; GitHub</span>
+                                    <span class="px-tag">Firebase Firestore</span>
+                                    <span class="px-tag px-tag--amber">Oracle DB</span>
+                                    <span class="px-tag">REST APIs</span>
+                                    <span class="px-tag">Linux</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Core Competencies -->
+                        <div class="px-panel">
+                            <div class="px-panel-bar">
+                                <span>ATTR 04 // CORE COMPETENCIES</span>
+                                <span>5 MODULES</span>
+                            </div>
+                            <div class="px-panel-body">
+                                <div class="skill-meter-list">
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">Full-Stack Web Development</span>
+                                        <div class="px-meter" aria-label="9 out of 10">
+                                            <span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg is-on is-on--amber"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">NLP &amp; Microservices</span>
+                                        <div class="px-meter" aria-label="8 out of 10">
+                                            <span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                    <div class="skill-meter-item">
+                                        <span class="skill-name">Spatial APIs &amp; Architecture</span>
+                                        <div class="px-meter" aria-label="8 out of 10">
+                                            <span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg is-on"></span><span class="px-seg"></span><span class="px-seg"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-tag-list">
+                                    <span class="px-tag px-tag--amber">Full-Stack Web</span>
+                                    <span class="px-tag px-tag--cyan">Natural Language Processing</span>
+                                    <span class="px-tag">Microservices</span>
+                                    <span class="px-tag">Spatial API Integration</span>
+                                    <span class="px-tag">Software Architecture</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="px-dither-divider" aria-hidden="true"></div>
+
+            <!-- ========================================================== -->
+            <!-- TROPHIES & EDUCATION (#trophies)                           -->
+            <!-- ========================================================== -->
+            <section id="trophies" class="section-block">
+                <div class="retro-container">
+                    <div class="section-header">
+                        <span class="section-kicker">ACHIEVEMENTS // QUEST LOG</span>
+                        <h2 class="section-title">Awards &amp; <span>Education</span></h2>
+                        <p class="section-desc">
+                            Hackathon podium finishes, collegiate algorithmic competitions, and Computer Science academic background.
                         </p>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="text-xs bg-teal-400/10 text-teal-300 px-2.5 py-1 rounded-md font-mono">JavaScript</span>
-                        <span class="text-xs bg-teal-400/10 text-teal-300 px-2.5 py-1 rounded-md font-mono">Tailwind CSS</span>
-                        <span class="text-xs bg-teal-400/10 text-teal-300 px-2.5 py-1 rounded-md font-mono">GitHub Pages</span>
+
+                    <div class="trophies-layout">
+                        <!-- Competitions & Certifications -->
+                        <div class="trophy-stack">
+                            <div class="px-panel px-panel--highlight">
+                                <div class="px-panel-bar">
+                                    <span>TROPHY 01 // PODIUM FINISH</span>
+                                    <span>HACKATHON</span>
+                                </div>
+                                <div class="px-panel-body trophy-row">
+                                    <div class="trophy-rank-badge">
+                                        3RD<br>PLACE
+                                    </div>
+                                    <div>
+                                        <h3 class="trophy-title">Zero to Hero Hackathon</h3>
+                                        <p class="trophy-org">Sponsored by Crinkle Robotics &amp; DEVCON Manila</p>
+                                        <p class="trophy-desc">
+                                            Awarded 3rd Place in a rapid product-building hackathon—architecting, engineering, and pitching a working technical solution under tight competition deadlines.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="px-panel">
+                                <div class="px-panel-bar">
+                                    <span>TROPHY 02 // COMPETITIVE CODING</span>
+                                    <span>C / PYTHON</span>
+                                </div>
+                                <div class="px-panel-body trophy-row">
+                                    <div class="trophy-rank-badge trophy-rank-badge--cyan">
+                                        RAITE<br>ALGO
+                                    </div>
+                                    <div>
+                                        <h3 class="trophy-title">RAITE Collegiate Coding Competition</h3>
+                                        <p class="trophy-org">Regional Collegiate Programming Contest</p>
+                                        <p class="trophy-desc">
+                                            Competed in algorithmic problem solving, array manipulation, and dynamic programming challenges using C and Python.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="px-panel">
+                                <div class="px-panel-bar">
+                                    <span>TROPHY 03 // CERTIFICATION</span>
+                                    <span>PSU ICT</span>
+                                </div>
+                                <div class="px-panel-body trophy-row">
+                                    <div class="trophy-rank-badge trophy-rank-badge--cyan">
+                                        CERT<br>ICT
+                                    </div>
+                                    <div>
+                                        <h3 class="trophy-title">CULAYIT Caravan</h3>
+                                        <p class="trophy-org">Future-Proofing the ICT Workforce • Pampanga State University</p>
+                                        <p class="trophy-desc">
+                                            Completed industry-focused ICT workforce readiness and modern engineering seminar track.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Education Panel -->
+                        <div class="px-panel">
+                            <div class="px-panel-bar">
+                                <span>ACADEMIC QUEST // DEGREE</span>
+                                <span>2027</span>
+                            </div>
+                            <div class="px-panel-body char-specs">
+                                <div class="spec-row">
+                                    <span class="spec-label">DEGREE PROGRAM</span>
+                                    <span class="spec-value spec-value--amber">Bachelor of Science in Computer Science</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">INSTITUTION</span>
+                                    <span class="spec-value">Pampanga State University, Philippines</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">EXPECTED GRADUATION</span>
+                                    <span class="spec-value spec-value--cyan">2027</span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-label">FOCUS AREAS</span>
+                                    <span class="spec-value">Software Architecture, NLP / Machine Learning, Full-Stack Systems, Spatial APIs &amp; Algorithms</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+            </section>
+
+            <div class="px-dither-divider" aria-hidden="true"></div>
+
+            <!-- ========================================================== -->
+            <!-- CONTACT // CONTINUE? SCREEN (#contact)                     -->
+            <!-- ========================================================== -->
+            <section id="contact" class="section-block">
+                <div class="retro-container">
+                    <div class="px-panel px-panel--highlight continue-panel">
+                        <div class="px-panel-bar">
+                            <span>COMMS // INSERT MESSAGE</span>
+                            <span>P1 READY</span>
+                        </div>
+                        <div class="px-panel-body">
+                            <h2 class="continue-title">CONTINUE?</h2>
+                            <p class="continue-copy">
+                                Open to software engineering roles, full-stack collaborations, AI/NLP builds, and hackathon-speed product shipping. Drop a transmission anytime.
+                            </p>
+
+                            <div class="contact-meta-grid">
+                                <div class="contact-meta-cell">
+                                    <span class="contact-meta-label">EMAIL</span>
+                                    <a href="mailto:Thenotzedbutzed@gmail.com" class="contact-meta-val">Thenotzedbutzed@gmail.com</a>
+                                </div>
+                                <div class="contact-meta-cell">
+                                    <span class="contact-meta-label">GITHUB</span>
+                                    <a href="https://github.com/Thenotzed" target="_blank" rel="noopener noreferrer" class="contact-meta-val">github.com/Thenotzed</a>
+                                </div>
+                                <div class="contact-meta-cell">
+                                    <span class="contact-meta-label">LOCATION</span>
+                                    <span class="contact-meta-val">Pampanga, Philippines</span>
+                                </div>
+                            </div>
+
+                            <a href="mailto:Thenotzedbutzed@gmail.com" class="px-btn px-btn--primary">
+                                <i class="fas fa-envelope" aria-hidden="true"></i>
+                                <span>EMAIL JOSEF</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="retro-footer">
+            <div>© 2026 JOSEF ZEDRIL DURAN // BUILT WITH THREE.JS &amp; 8-BIT GLSL SHADERS</div>
+        </footer>
+
+        <!-- ============================================================== -->
+        <!-- 8-Bit Level Loading Overlay                                    -->
+        <!-- ============================================================== -->
+        <div id="stage-loader" hidden role="status" aria-live="polite">
+            <div class="px-panel px-panel--highlight stage-loader-box">
+                <div class="px-panel-bar">
+                    <span id="stage-loader-code">STAGE 01 // AI / NLP</span>
+                    <span>LOADING LEVEL</span>
+                </div>
+                <div class="px-panel-body">
+                    <span class="stage-loader-kicker">▶ NOW LOADING...</span>
+                    <h2 id="stage-loader-title" class="stage-loader-title">Municipal Chatbot</h2>
+                    <p id="stage-loader-sub" class="stage-loader-sub">Machine Learning &amp; NLP Project</p>
+
+                    <div class="stage-loader-meta">
+                        <span id="stage-loader-status">INITIALIZING CARTRIDGE...</span>
+                        <span id="stage-loader-pct">0%</span>
+                    </div>
+                    <div id="stage-loader-bar" class="stage-loader-bar" aria-hidden="true">
+                        <span class="px-seg"></span><span class="px-seg"></span><span class="px-seg"></span><span class="px-seg"></span><span class="px-seg"></span>
+                        <span class="px-seg"></span><span class="px-seg"></span><span class="px-seg"></span><span class="px-seg"></span><span class="px-seg"></span>
+                    </div>
+                    <p class="stage-loader-hint">Click anywhere to skip</p>
+                </div>
             </div>
         </div>
-    </section>
 
-    <!-- Skills Section -->
-    <section id="skills" class="py-20 border-t border-slate-800">
-        <div class="max-w-5xl mx-auto px-6">
-            <h2 class="text-3xl font-bold tracking-tight text-slate-100 mb-2">Technical Skills</h2>
-            <p class="text-slate-400 mb-12">Core tools and technologies I build with daily.</p>
+        <!-- ============================================================== -->
+        <!-- Level Showcase Modal                                           -->
+        <!-- ============================================================== -->
+        <div id="stage-modal" hidden role="dialog" aria-modal="true" aria-labelledby="stage-modal-title">
+            <div class="stage-modal-topbar">
+                <div class="stage-modal-topbar-inner">
+                    <div class="stage-modal-id">
+                        <span id="stage-modal-code" class="stage-modal-code">STAGE 01</span>
+                        <span id="stage-modal-cat" class="stage-modal-cat">AI / NLP</span>
+                    </div>
+                    <button id="stage-modal-close" type="button" class="hud-chip-btn hud-chip-btn--amber">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        <span>STAGE SELECT</span>
+                    </button>
+                </div>
+            </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div class="bg-slate-800/30 p-4 rounded-lg border border-slate-800">
-                    <h4 class="text-teal-400 font-semibold mb-3 text-sm tracking-wide uppercase">Languages</h4>
-                    <ul class="space-y-2 text-sm text-slate-300">
-                        <li>Python</li>
-                        <li>JavaScript (ES6+)</li>
-                        <li>C</li>
-                        <li>SQL</li>
-                    </ul>
+            <div class="stage-modal-content">
+                <header class="stage-modal-header">
+                    <h2 id="stage-modal-title" class="stage-modal-title">Municipal Chatbot</h2>
+                    <p id="stage-modal-subtitle" class="stage-modal-subtitle">Machine Learning &amp; NLP Project</p>
+                </header>
+
+                <div class="stage-showcase-grid">
+                    <!-- Left Column: CRT-Framed UI Picture / Mockup Gallery -->
+                    <div class="px-panel">
+                        <div class="px-panel-bar">
+                            <span>UI SHOWCASE // DISPLAY</span>
+                            <span id="stage-capture-count" class="stage-capture-count">01 / 02</span>
+                        </div>
+                        <div class="px-panel-body">
+                            <div class="stage-viewport">
+                                <div id="stage-viewport-media" class="stage-viewport-media"></div>
+                                <div class="stage-viewport-scanlines" aria-hidden="true"></div>
+                                <span id="stage-capture-badge" class="stage-capture-badge">UI MOCKUP // PREVIEW</span>
+                            </div>
+
+                            <div class="stage-gallery-controls">
+                                <div id="stage-thumbs" class="stage-thumbs"></div>
+                                <div class="stage-gallery-nav">
+                                    <button id="stage-shot-prev" type="button" class="hud-chip-btn" aria-label="Previous UI capture">
+                                        <span>◀ PREV</span>
+                                    </button>
+                                    <button id="stage-shot-next" type="button" class="hud-chip-btn" aria-label="Next UI capture">
+                                        <span>NEXT ▶</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <p id="stage-capture-caption" class="stage-capture-caption"></p>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Project Briefing, Highlights & Conditional GitHub Link -->
+                    <div class="px-panel px-panel--highlight">
+                        <div class="px-panel-bar">
+                            <span>MISSION BRIEFING</span>
+                            <span>ROM INFO</span>
+                        </div>
+                        <div class="px-panel-body">
+                            <p id="stage-modal-overview" class="stage-overview-text"></p>
+
+                            <h3 class="stage-highlights-label">KEY ENGINEERING HIGHLIGHTS</h3>
+                            <ul id="stage-modal-highlights" class="cartridge-points"></ul>
+
+                            <div id="stage-modal-tech" class="px-tag-list" style="margin-top: 1.15rem;"></div>
+
+                            <div id="stage-modal-repo" class="stage-repo-slot"></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="bg-slate-800/30 p-4 rounded-lg border border-slate-800">
-                    <h4 class="text-teal-400 font-semibold mb-3 text-sm tracking-wide uppercase">Frontend</h4>
-                    <ul class="space-y-2 text-sm text-slate-300">
-                        <li>React.js</li>
-                        <li>Tailwind CSS</li>
-                        <li>HTML5 / CSS3</li>
-                    </ul>
-                </div>
-                <div class="bg-slate-800/30 p-4 rounded-lg border border-slate-800">
-                    <h4 class="text-teal-400 font-semibold mb-3 text-sm tracking-wide uppercase">Backend</h4>
-                    <ul class="space-y-2 text-sm text-slate-300">
-                        <li>Flask</li>
-                        <li>Node.js / Express</li>
-                        <li>REST APIs</li>
-                    </ul>
-                </div>
-                <div class="bg-slate-800/30 p-4 rounded-lg border border-slate-800">
-                    <h4 class="text-teal-400 font-semibold mb-3 text-sm tracking-wide uppercase">Tools & DB</h4>
-                    <ul class="space-y-2 text-sm text-slate-300">
-                        <li>Firebase Firestore</li>
-                        <li>Git / GitHub</li>
-                        <li>Linux / CLI</li>
-                    </ul>
+
+                <div class="stage-modal-footer">
+                    <button id="stage-prev-btn" type="button" class="px-btn">
+                        <span>◀ PREV STAGE</span>
+                    </button>
+                    <button id="stage-next-btn" type="button" class="px-btn px-btn--primary">
+                        <span>NEXT STAGE ▶</span>
+                    </button>
                 </div>
             </div>
         </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="py-20 border-t border-slate-800">
-        <div class="max-w-3xl mx-auto px-6 text-center">
-            <h2 class="text-3xl font-bold tracking-tight text-slate-100 mb-4">Get In Touch</h2>
-            <p class="text-slate-400 mb-8">
-                Whether you have a project in mind, an opportunity to discuss, or just want to connect, feel free to drop me a message.
-            </p>
-            <a href="mailto:email@example.com" class="inline-block px-8 py-4 bg-teal-400 text-slate-950 font-bold rounded-lg hover:bg-teal-300 transition shadow-lg shadow-teal-500/10 mb-12">
-                Say Hello
-            </a>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="py-8 border-t border-slate-800 text-center text-slate-500 text-sm">
-        <p>© 2026 Developer Portfolio. Built with HTML & Tailwind CSS.</p>
-    </footer>
+    </div><!-- /#portfolio-root -->
 
 </body>
 </html>

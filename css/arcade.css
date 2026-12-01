@@ -1,0 +1,265 @@
+/* ==========================================================================
+   Pitch-Black 3D Arcade Cabinet Opening Stage
+   ========================================================================== */
+
+:root {
+    --font-pixel: 'Press Start 2P', monospace;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body.arcade-locked {
+    overflow: hidden;
+    height: 100dvh;
+    background: #000000;
+}
+
+/* Main Portfolio Reveal Transition */
+#portfolio-root {
+    position: relative;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.65s ease;
+    transform-origin: center center;
+}
+
+body.arcade-locked #portfolio-root {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: brightness(1.3);
+    pointer-events: none;
+    user-select: none;
+}
+
+body.arcade-revealing #portfolio-root {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+    pointer-events: auto;
+    user-select: auto;
+}
+
+/* Brief CRT Phosphor Flash Veil when crossing through the 3D screen */
+#crt-exit-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+    opacity: 0;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(56, 246, 255, 0.14) 0px,
+            rgba(56, 246, 255, 0.14) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.25), rgba(56, 246, 255, 0.1) 55%, transparent 80%);
+    transition: opacity 0.65s ease-out;
+}
+
+#crt-exit-veil.is-active {
+    opacity: 1;
+}
+
+/* ==========================================================================
+   Full-Viewport Pure Black #000000 WebGL Container
+   ========================================================================== */
+
+#arcade-landing {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #000000;
+    overflow: hidden;
+    transition: opacity 0.68s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#arcade-landing.is-hidden {
+    display: none;
+}
+
+#arcade-landing.is-fading-out {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#arcade-3d-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+}
+
+/* Top-Right Minimal Pixel HUD Pills */
+.arcade-hud {
+    position: fixed;
+    top: clamp(0.75rem, 2.2vw, 1.35rem);
+    right: clamp(0.75rem, 2.5vw, 1.5rem);
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: opacity 0.35s ease;
+}
+
+#arcade-landing.state-running .arcade-hud {
+    opacity: 0.45;
+}
+
+.hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0;
+    border: 2px solid #2b3245;
+    background: rgba(6, 6, 10, 0.86);
+    color: #f3ebd8;
+    font-family: var(--font-pixel);
+    font-size: 0.55rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #000000;
+    transition: border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.hud-pill:hover,
+.hud-pill:focus-visible {
+    border-color: #38f6ff;
+    color: #38f6ff;
+    outline: none;
+}
+
+.hud-pill:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000000;
+}
+
+.hud-pill .sfx-dot {
+    width: 6px;
+    height: 6px;
+    background: #38f6ff;
+    box-shadow: 0 0 8px #38f6ff;
+}
+
+.hud-pill.is-muted .sfx-dot {
+    background: #52596e;
+    box-shadow: none;
+}
+
+/* Bottom-Center Retro INSERT COIN Prompt Overlay */
+.arcade-bottom-cta {
+    position: fixed;
+    left: 50%;
+    bottom: clamp(1rem, 3.6vh, 2.2rem);
+    transform: translateX(-50%);
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    width: min(92vw, 420px);
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#arcade-landing.state-running .arcade-bottom-cta {
+    opacity: 0;
+    transform: translateX(-50%) translateY(14px);
+}
+
+#insert-coin-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1.65rem;
+    border-radius: 0;
+    border: 2px solid #ffe49c;
+    background: #ffb000;
+    color: #06060a;
+    font-family: var(--font-pixel);
+    font-size: clamp(0.65rem, 1.8vw, 0.82rem);
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow:
+        0 4px 0 #995800,
+        0 0 24px rgba(255, 176, 0, 0.42);
+    animation: insert-coin-pulse 1.8s steps(2, start) infinite;
+    transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+#insert-coin-btn:hover:not(:disabled),
+#insert-coin-btn:focus-visible:not(:disabled) {
+    background: #ffd15c;
+    box-shadow:
+        0 4px 0 #995800,
+        0 0 32px rgba(255, 176, 0, 0.72);
+    outline: none;
+}
+
+#insert-coin-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow:
+        0 1px 0 #995800,
+        0 0 18px rgba(255, 176, 0, 0.5);
+}
+
+#insert-coin-btn:disabled {
+    cursor: default;
+    opacity: 0.85;
+    animation: none;
+}
+
+@keyframes insert-coin-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.16); }
+}
+
+.arcade-cta-hint {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    color: #9ca3b8;
+    text-align: center;
+    text-shadow: 0 1px 4px #000000;
+}
+
+.arcade-cta-hint kbd {
+    display: inline-block;
+    padding: 0.08rem 0.35rem;
+    border: 1px solid #3c455e;
+    background: #0d0f17;
+    color: #38f6ff;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+}
+
+.webgl-fallback-notice {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 1.25rem 1.5rem;
+    border: 2px solid #ffb000;
+    background: #0d0f17;
+    color: #f3ebd8;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    text-align: center;
+    z-index: 115;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #insert-coin-btn {
+        animation: none;
+    }
+
+    #arcade-landing,
+    #portfolio-root {
+        transition-duration: 0.3s !important;
+    }
+}
