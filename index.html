@@ -701,6 +701,63 @@
                 </div>
             </div>
         </div>
+
+        <!-- ============================================================== -->
+        <!-- Mega Man Recall / Teleport Beam-Up Email Overlay               -->
+        <!-- ============================================================== -->
+        <div id="mail-beam-overlay" hidden aria-hidden="true">
+            <div class="mail-beam-stage">
+                <div class="mail-beam-pillar"></div>
+                <div class="mail-teleport-pad"></div>
+
+                <div class="mail-envelope-wrap">
+                    <svg viewBox="0 0 24 16" class="mail-envelope-svg" shape-rendering="crispEdges">
+                        <rect x="0" y="0" width="24" height="16" fill="#38f6ff"/>
+                        <rect x="1" y="1" width="22" height="14" fill="#0d0f17"/>
+                        <rect x="2" y="2" width="20" height="12" fill="#f3ebd8"/>
+                        <rect x="2" y="2" width="2" height="2" fill="#0d0f17"/>
+                        <rect x="20" y="2" width="2" height="2" fill="#0d0f17"/>
+                        <rect x="4" y="4" width="2" height="2" fill="#0d0f17"/>
+                        <rect x="18" y="4" width="2" height="2" fill="#0d0f17"/>
+                        <rect x="6" y="6" width="2" height="2" fill="#0d0f17"/>
+                        <rect x="16" y="6" width="2" height="2" fill="#0d0f17"/>
+                        <rect x="8" y="8" width="2" height="2" fill="#0d0f17"/>
+                        <rect x="14" y="8" width="2" height="2" fill="#0d0f17"/>
+                        <rect x="10" y="9" width="4" height="2" fill="#ffb000"/>
+                    </svg>
+                </div>
+
+                <div class="mail-light-cover"></div>
+                <div class="mail-beam-bolt"></div>
+
+                <div class="mail-sparks">
+                    <span class="mail-spark mail-spark--1"></span>
+                    <span class="mail-spark mail-spark--2 mail-spark--cyan"></span>
+                    <span class="mail-spark mail-spark--3 mail-spark--amber"></span>
+                    <span class="mail-spark mail-spark--4"></span>
+                    <span class="mail-spark mail-spark--5 mail-spark--cyan"></span>
+                    <span class="mail-spark mail-spark--6"></span>
+                    <span class="mail-spark mail-spark--7 mail-spark--amber"></span>
+                    <span class="mail-spark mail-spark--8 mail-spark--cyan"></span>
+                </div>
+
+                <div id="mail-beam-hud" class="mail-beam-hud">CHARGING UPLINK...</div>
+            </div>
+        </div>
+
+        <!-- Email Beam Confirmation & Quick-Copy Toast -->
+        <div id="mail-beam-toast" class="px-panel px-panel--highlight" hidden role="status" aria-live="polite">
+            <div class="mail-toast-inner">
+                <div class="mail-toast-copy">
+                    <span class="mail-toast-kicker">▲ TRANSMISSION BEAMED</span>
+                    <span id="mail-toast-email" class="mail-toast-email">Thenotzedbutzed@gmail.com</span>
+                </div>
+                <div class="mail-toast-actions">
+                    <button id="mail-toast-copy" type="button" class="hud-chip-btn hud-chip-btn--amber">COPY</button>
+                    <button id="mail-toast-close" type="button" class="hud-chip-btn" aria-label="Dismiss notification">✕</button>
+                </div>
+            </div>
+        </div>
     </div><!-- /#portfolio-root -->
 
 </body>

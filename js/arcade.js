@@ -1,6 +1,7 @@
 import { ArcadeCabinet3D } from './cabinet3d.js';
 import { RetroShaderBg } from './shaders8bit.js';
 import { StageController } from './stages.js';
+import { MailBeamController } from './mailbeam.js';
 
 /* ======================================================================
    Procedural Retro 8-Bit Web Audio Engine (Zero External Assets)
@@ -148,6 +149,18 @@ class ArcadeAudio {
     playStageClose() {
         this.playTone(520, 0, 0.08, 'triangle', 0.035, 330);
     }
+
+    playTeleportCharge() {
+        this.playTone(660, 0, 0.075, 'square', 0.045, 880);
+        this.playTone(990, 0.08, 0.075, 'square', 0.05, 1320);
+        this.playTone(1320, 0.16, 0.1, 'triangle', 0.055, 1760);
+    }
+
+    playTeleportBeamUp() {
+        this.playTone(320, 0, 0.52, 'square', 0.055, 2400);
+        this.playTone(480, 0.02, 0.5, 'triangle', 0.06, 2800);
+        this.playTone(1960, 0.44, 0.16, 'sine', 0.05, 2600);
+    }
 }
 
 /* ======================================================================
@@ -175,6 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const audio = new ArcadeAudio();
     const shaderBg = new RetroShaderBg(shaderBgCanvas);
     const stageController = new StageController(audio);
+    new MailBeamController(audio);
 
     let cabinet = null;
     let entered = false;
