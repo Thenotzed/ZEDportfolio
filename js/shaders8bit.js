@@ -14,77 +14,89 @@ uniform vec2 uMouse;
 uniform float uScroll;
 uniform float uIntensity;
 
-float bayer4x4(vec2 pos) {
-    int x = int(mod(pos.x, 4.0));
-    int y = int(mod(pos.y, 4.0));
-    int idx = x + y * 4;
-    if (idx == 0)  return 0.0 / 16.0;
-    if (idx == 1)  return 8.0 / 16.0;
-    if (idx == 2)  return 2.0 / 16.0;
-    if (idx == 3)  return 10.0 / 16.0;
-    if (idx == 4)  return 12.0 / 16.0;
-    if (idx == 5)  return 4.0 / 16.0;
-    if (idx == 6)  return 14.0 / 16.0;
-    if (idx == 7)  return 6.0 / 16.0;
-    if (idx == 8)  return 3.0 / 16.0;
-    if (idx == 9)  return 11.0 / 16.0;
-    if (idx == 10) return 1.0 / 16.0;
-    if (idx == 11) return 9.0 / 16.0;
-    if (idx == 12) return 15.0 / 16.0;
-    if (idx == 13) return 7.0 / 16.0;
-    if (idx == 14) return 13.0 / 16.0;
-    return 5.0 / 16.0;
-}
-
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
 }
 
+float hash1(float n) {
+    return fract(sin(n * 91.3458) * 47453.5453);
+}
+
 void main() {
-    // Quantize coordinates onto a crisp 3px 8-bit virtual pixel grid
-    float pixelSize = 3.0;
-    vec2 virtualCoord = floor(gl_FragCoord.xy / pixelSize);
-    vec2 uv = (virtualCoord * pixelSize) / uResolution;
+    vec2 uv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
+    float aspect = uResolution.x / max(1.0, uResolution.y);
 
-    // Gentle scroll & mouse phosphor field
+    // Smooth cursor parallax offset so the whole background field moves with the pointer
     vec2 mUv = vec2(uMouse.x, 1.0 - uMouse.y);
-    float mouseDist = length((uv - mUv) * vec2(uResolution.x / max(1.0, uResolution.y), 1.0));
-    float mouseGlow = exp(-mouseDist * 3.4) * 0.14;
+    vec2 parallax = (mUv - 0.5) * 0.24 * uIntensity;
+    vec2 pUv = uv - parallax;
 
-    // Subtle quantized horizon wave field
-    float wave = sin(uv.x * 5.0 + uTime * 0.18) * cos((uv.y - uScroll * 0.15) * 4.5 - uTime * 0.12);
-    float radial = 1.0 - length(uv - vec2(0.5, 0.42)) * 1.1;
-    float lum = clamp(radial * 0.14 + wave * 0.045 + mouseGlow, 0.0, 0.32) * uIntensity;
+    // Organic, non-distracting CRT voltage hum + gentle double-blink tube dip (~4.8s cycle)
+    float cycle = mod(uTime, 4.8);
+    float dip1 = 1.0 - 0.13 * exp(-pow((cycle - 0.22) / 0.042, 2.0));
+    float dip2 = 1.0 - 0.08 * exp(-pow((cycle - 0.36) / 0.036, 2.0));
+    float microHum = 0.965 + 0.025 * sin(uTime * 27.0) + 0.01 * sin(uTime * 13.7 + 1.2);
+    float voltage = mix(1.0, dip1 * dip2 * microHum, uIntensity);
 
-    // 4x4 Bayer ordered dithering across obsidian -> deep slate/cyan/amber bands
-    float threshold = bayer4x4(virtualCoord);
-    float band = floor(lum * 10.0 + threshold) / 10.0;
+    // Smooth cathode refresh beam gliding down every 4.4s (subtly tilted by cursor X)
+    float sweepY = fract(1.0 - uTime / 4.4 + (mUv.x - 0.5) * 0.04);
+    float distToBeam = abs(uv.y - sweepY);
+    float beamWide = smoothstep(0.18, 0.0, distToBeam);
+    float beamCore = smoothstep(0.016, 0.0, distToBeam);
 
-    vec3 voidCol = vec3(0.023, 0.024, 0.039);   // #06060a
-    vec3 cyanTint = vec3(0.04, 0.14, 0.18);
-    vec3 amberTint = vec3(0.14, 0.09, 0.03);
+    // Subtle secondary harmonic wave shifted by cursor parallax so the void feels alive
+    float driftWave =
+        sin(pUv.x * 4.2 + uTime * 0.28) *
+        cos((pUv.y - uScroll * 0.16) * 3.8 - uTime * 0.21);
+    float breathe = 0.5 + 0.5 * sin(uTime * 0.55);
 
-    vec3 col = mix(voidCol, cyanTint, smoothstep(0.05, 0.28, band));
-    col = mix(col, amberTint, mouseGlow * 1.6 * uIntensity);
+    // Subtle horizontal raster shimmer confined to the rolling beam
+    float lineShimmer =
+        (hash1(floor(gl_FragCoord.y * 0.5) + floor(uTime * 22.0)) - 0.5) *
+        0.055 * beamWide * uIntensity;
 
-    // Sparse drifting 8-bit pixel stars
-    vec2 starCell = floor(virtualCoord / 18.0 + vec2(0.0, floor(uScroll * 6.0)));
-    float starSeed = hash(starCell);
-    if (starSeed > 0.986) {
-        vec2 inCell = mod(virtualCoord, 18.0);
-        if (inCell.x < 1.5 && inCell.y < 1.5) {
-            float twinkle = 0.45 + 0.55 * sin(uTime * 2.2 + starSeed * 40.0);
-            vec3 starCol = starSeed > 0.994 ? vec3(1.0, 0.69, 0.0) : vec3(0.22, 0.96, 1.0);
-            col += starCol * 0.22 * twinkle * uIntensity;
-        }
-    }
+    // Cursor-reactive phosphor grid & warm spotlight halo
+    float mDist = length((uv - mUv) * vec2(aspect, 1.0));
+    float mGlow = exp(-mDist * 2.45) * 0.24 * uIntensity;
+    float mCore = exp(-mDist * 6.5) * 0.10 * uIntensity;
 
-    // Subtle dark vignette for effortless text contrast
-    vec2 vigUv = uv * (1.0 - uv);
-    float vig = clamp(pow(vigUv.x * vigUv.y * 16.0, 0.25), 0.35, 1.0);
+    // Parallaxed subtle background phosphor dot matrix (makes cursor movement unmistakable)
+    vec2 gridCoord = (uv * vec2(aspect, 1.0) - parallax * vec2(aspect, 1.0) * 0.9) * 28.0;
+    vec2 gridCell = fract(gridCoord) - 0.5;
+    float dotMask = smoothstep(0.11, 0.03, length(gridCell));
+    float gridVis = (0.045 + mGlow * 0.55) * dotMask * uIntensity;
+
+    // Base dark editorial void (#07080c) with cursor-parallaxed cathode depth
+    float radial = 1.0 - length((pUv - vec2(0.5, 0.44)) * vec2(0.86, 1.0));
+    vec3 col = vec3(0.025, 0.029, 0.045);
+    col += vec3(0.06, 0.082, 0.135) * clamp(radial * 0.58 + driftWave * 0.09 + breathe * 0.06, 0.0, 0.68) * uIntensity;
+    col += vec3(0.26, 0.165, 0.045) * mGlow;
+    col += vec3(0.42, 0.30, 0.12) * mCore;
+    col += vec3(0.55, 0.44, 0.24) * gridVis;
+
+    // Warm ivory-amber rolling sync pulse beam
+    col += vec3(0.14, 0.11, 0.065) * beamWide * 0.52 * uIntensity;
+    col += vec3(0.36, 0.27, 0.13) * beamCore * 0.36 * uIntensity;
+    col += vec3(0.20, 0.17, 0.12) * lineShimmer;
+
+    col *= voltage;
+
+    // Fine background raster scanlines
+    float scan = 0.88 + 0.12 * sin(gl_FragCoord.y * 2.094);
+    col *= mix(1.0, scan, uIntensity);
+
+    // Very soft 14Hz cathode phosphor grain
+    float grainFrame = floor(uTime * 14.0);
+    float grain = (hash(floor(gl_FragCoord.xy / 2.0) + vec2(grainFrame * 19.1, grainFrame * 11.7)) - 0.5) * 0.02 * uIntensity;
+    col += grain;
+
+    // Calibrated curved-tube edge vignette subtly tracking pointer
+    vec2 vigCenter = clamp(uv - parallax * 0.18, 0.0, 1.0);
+    vec2 vigUv = vigCenter * (1.0 - vigCenter);
+    float vig = clamp(pow(vigUv.x * vigUv.y * 16.0, 0.24), 0.30, 1.0);
     col *= vig;
 
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
 }
 `;
 
@@ -206,10 +218,18 @@ export class RetroShaderBg {
             const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
             this.scrollRatio = window.scrollY / maxScroll;
         };
+        this._onVisibility = () => {
+            if (document.hidden) {
+                this._stopLoop();
+            } else if (this.mode !== 'OFF') {
+                this._startLoop();
+            }
+        };
 
         window.addEventListener('resize', this._onResize);
         window.addEventListener('pointermove', this._onMouse, { passive: true });
         window.addEventListener('scroll', this._onScroll, { passive: true });
+        document.addEventListener('visibilitychange', this._onVisibility);
     }
 
     cycleMode() {
@@ -228,10 +248,10 @@ export class RetroShaderBg {
         if (this.mode === 'OFF') {
             this._stopLoop();
             if (this.gl) {
-                this.gl.clearColor(0.023, 0.024, 0.039, 1.0);
+                this.gl.clearColor(0.027, 0.031, 0.047, 1.0);
                 this.gl.clear(this.gl.COLOR_BUFFER_BIT);
             }
-        } else {
+        } else if (!document.hidden) {
             this._startLoop();
         }
     }
@@ -239,13 +259,13 @@ export class RetroShaderBg {
     _startLoop() {
         if (!this.gl || this.rafId) return;
         const render = (now) => {
-            if (this.mode === 'OFF') {
+            if (this.mode === 'OFF' || document.hidden) {
                 this.rafId = null;
                 return;
             }
             const t = this.prefersReducedMotion ? 0 : (now - this.startTime) / 1000;
-            this.smoothMouse.x += (this.mouse.x - this.smoothMouse.x) * 0.08;
-            this.smoothMouse.y += (this.mouse.y - this.smoothMouse.y) * 0.08;
+            this.smoothMouse.x += (this.mouse.x - this.smoothMouse.x) * 0.11;
+            this.smoothMouse.y += (this.mouse.y - this.smoothMouse.y) * 0.11;
 
             const intensity = this.mode === 'HIGH' ? 1.0 : 0.45;
             const gl = this.gl;
@@ -274,5 +294,6 @@ export class RetroShaderBg {
         window.removeEventListener('resize', this._onResize);
         window.removeEventListener('pointermove', this._onMouse);
         window.removeEventListener('scroll', this._onScroll);
+        document.removeEventListener('visibilitychange', this._onVisibility);
     }
 }

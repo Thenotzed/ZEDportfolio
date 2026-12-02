@@ -47,13 +47,20 @@ vec2 barrelDistort(vec2 uv, float amount) {
 void main() {
     vec2 uv = barrelDistort(vUv, 0.14);
 
-    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-        gl_FragColor = vec4(0.01, 0.015, 0.02, 1.0);
+    // Smooth rounded CRT bezel mask (curved tube corners)
+    vec2 centered = abs(uv - 0.5) * 2.0;
+    vec2 cornerVec = max(centered - vec2(0.88), vec2(0.0));
+    float cornerDist = length(cornerVec);
+    float tubeMask = 1.0 - smoothstep(0.095, 0.125, cornerDist);
+
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0 || tubeMask <= 0.001) {
+        gl_FragColor = vec4(0.008, 0.011, 0.016, 1.0);
         return;
     }
 
-    // Subtle chromatic aberration + degauss glitch offset
-    float ca = 0.0022 + uGlitch * 0.014 * sin(uTime * 42.0 + uv.y * 28.0);
+    // Subtle radial chromatic aberration + degauss glitch offset
+    vec2 fromCenter = uv - 0.5;
+    float ca = (0.0018 + length(fromCenter) * 0.0032) + uGlitch * 0.014 * sin(uTime * 42.0 + uv.y * 28.0);
     float r = texture2D(uTexture, vec2(uv.x + ca, uv.y)).r;
     float g = texture2D(uTexture, uv).g;
     float b = texture2D(uTexture, vec2(uv.x - ca, uv.y)).b;
@@ -62,39 +69,55 @@ void main() {
     // 4x4 Bayer ordered dithering + 8-bit color quantization
     vec2 pixelPos = floor(uv * vec2(256.0, 192.0));
     float threshold = bayer4x4(pixelPos) - 0.5;
-    float levels = 7.0;
-    col = floor(clamp(col + threshold / levels * 0.85, 0.0, 1.0) * levels + 0.5) / levels;
+    float levels = 8.0;
+    col = floor(clamp(col + threshold / levels * 0.78, 0.0, 1.0) * levels + 0.5) / levels;
 
-    // Horizontal CRT scanlines
-    float scanline = 0.84 + 0.16 * sin(uv.y * uResolution.y * 3.14159 * 1.15 + uTime * 2.0);
+    // Crisp horizontal CRT scanlines
+    float scanline = 0.80 + 0.20 * sin(uv.y * uResolution.y * 3.14159 * 1.15);
     col *= scanline;
 
-    // Subtle RGB phosphor aperture grille triad
-    float triad = mod(floor(uv.x * uResolution.x), 3.0);
-    vec3 mask = vec3(0.88);
-    if (triad < 0.5) mask.r = 1.14;
-    else if (triad < 1.5) mask.g = 1.14;
-    else mask.b = 1.14;
-    col *= mix(vec3(1.0), mask, 0.42);
+    // Rolling vertical sync/refresh bar
+    float rollY = fract(1.0 - uTime * 0.18);
+    float rollBand = smoothstep(0.11, 0.0, abs(uv.y - rollY)) * 0.08 * max(0.2, uPower);
+    col += vec3(0.95, 0.82, 0.55) * rollBand;
 
-    // Subtle phosphor bloom around bright pixels
-    vec3 bloom = (
-        texture2D(uTexture, uv + vec2(0.005, 0.0)).rgb +
-        texture2D(uTexture, uv - vec2(0.005, 0.0)).rgb +
-        texture2D(uTexture, uv + vec2(0.0, 0.006)).rgb +
-        texture2D(uTexture, uv - vec2(0.0, 0.006)).rgb
+    // Subtle Sony Trinitron RGB phosphor aperture grille triad
+    float triad = mod(floor(uv.x * uResolution.x), 3.0);
+    vec3 mask = vec3(0.86);
+    if (triad < 0.5) mask.r = 1.16;
+    else if (triad < 1.5) mask.g = 1.16;
+    else mask.b = 1.16;
+    col *= mix(vec3(1.0), mask, 0.46);
+
+    // Two-ring warm phosphor halation bloom around bright pixels
+    vec3 bloomInner = (
+        texture2D(uTexture, uv + vec2(0.004, 0.0)).rgb +
+        texture2D(uTexture, uv - vec2(0.004, 0.0)).rgb +
+        texture2D(uTexture, uv + vec2(0.0, 0.005)).rgb +
+        texture2D(uTexture, uv - vec2(0.0, 0.005)).rgb
     ) * 0.25;
-    col += bloom * 0.24 * max(0.25, uPower);
+    vec3 bloomOuter = (
+        texture2D(uTexture, uv + vec2(0.010, 0.008)).rgb +
+        texture2D(uTexture, uv - vec2(0.010, 0.008)).rgb +
+        texture2D(uTexture, uv + vec2(-0.010, 0.008)).rgb +
+        texture2D(uTexture, uv + vec2(0.010, -0.008)).rgb
+    ) * 0.25;
+    col += (bloomInner * 0.26 + bloomOuter * 0.14) * max(0.25, uPower);
+
+    // Whisper-subtle cathode refresh micro-flicker
+    float flicker = 0.988 + 0.012 * sin(uTime * 54.0);
+    col *= mix(1.0, flicker, uPower);
 
     // Curved screen edge vignette & subtle glass corner sheen
     vec2 edge = uv * (1.0 - uv);
-    float vig = clamp(pow(edge.x * edge.y * 18.0, 0.32), 0.0, 1.0);
-    col *= mix(0.32, 1.0, vig);
+    float vig = clamp(pow(edge.x * edge.y * 18.0, 0.30), 0.0, 1.0);
+    col *= mix(0.28, 1.0, vig);
 
-    // Faint glass specular reflection in standby
-    float glassSpec = smoothstep(0.55, 0.0, length(vUv - vec2(0.26, 0.78))) * 0.035;
-    col += vec3(0.18, 0.26, 0.34) * glassSpec;
+    // Faint curved glass specular reflection
+    float glassSpec = smoothstep(0.52, 0.0, length(vUv - vec2(0.24, 0.78))) * 0.042;
+    col += vec3(0.22, 0.30, 0.38) * glassSpec;
 
+    col *= tubeMask;
     gl_FragColor = vec4(col, 1.0);
 }
 `;

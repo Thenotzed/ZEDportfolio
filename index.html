@@ -23,8 +23,8 @@
 
     <!-- Stylesheets & Module Orchestrator -->
     <link rel="stylesheet" href="css/arcade.css?v=6">
-    <link rel="stylesheet" href="css/retro-portfolio.css?v=12">
-    <script type="module" src="js/arcade.js?v=18"></script>
+    <link rel="stylesheet" href="css/retro-portfolio.css?v=23">
+    <script type="module" src="js/arcade.js?v=33"></script>
 </head>
 <body class="arcade-locked crt-fx-high">
 
@@ -120,11 +120,11 @@
                         </h1>
 
                         <p class="hero-lead">
-                            Software developer building full-stack web applications, applied NLP services, and cross-platform C++ systems.
+                            Software developer
                         </p>
 
                         <p class="hero-summary">
-                            Currently studying Computer Science at Pampanga State University. Recent work spans a BERT-powered municipal inquiry assistant for San Fernando, a Dockerized spatial carpooling platform, and an Oracle-synced clinical suite—alongside a 3rd Place finish at the Zero to Hero Hackathon.
+                            Currently studying Computer Science at Pampanga State University. Recent work spans a BERT-powered municipal inquiry assistant for San Fernando. Open for interships
                         </p>
 
                         <div class="hero-cta-row">
@@ -362,6 +362,12 @@
                                 <p class="record-desc">
                                     Architected, engineered, and pitched a working software prototype under tight competition deadlines to place on the podium.
                                 </p>
+                                <div class="record-actions">
+                                    <button type="button" class="record-link" data-gallery-id="hackathon" data-gallery-index="0">
+                                        <span>View Gallery (3)</span>
+                                        <span class="record-link-arrow" aria-hidden="true">→</span>
+                                    </button>
+                                </div>
                             </div>
                         </article>
 
@@ -373,15 +379,19 @@
                                     <span class="record-org">PSITE Central Luzon · Pampanga State University</span>
                                 </div>
                                 <p class="record-desc">
-                                    Represented Pampanga State University – Main Campus as a competitor in timed algorithmic problem solving, array manipulation, and dynamic programming using C and Python.
+                                    Represented Pampanga State University – Main Campus as a competitor in timed algorithmic problem solving, array manipulation, and dynamic programming using Python. This was brutal 5 hours of straight logic but really fun
                                 </p>
                                 <div class="record-actions">
-                                    <a href="assets/certificates/raite-2026-certificate.pdf" target="_blank" rel="noopener noreferrer" class="record-link">
-                                        <span>View Certificate (PDF)</span>
-                                        <span class="record-link-arrow" aria-hidden="true">↗</span>
-                                    </a>
-                                    <a href="assets/certificates/raite-2026-photo.jpg" target="_blank" rel="noopener noreferrer" class="record-link">
+                                    <button type="button" class="record-link" data-gallery-id="raite" data-gallery-index="0">
+                                        <span>View Certificate</span>
+                                        <span class="record-link-arrow" aria-hidden="true">→</span>
+                                    </button>
+                                    <button type="button" class="record-link" data-gallery-id="raite" data-gallery-index="1">
                                         <span>View Event Photo</span>
+                                        <span class="record-link-arrow" aria-hidden="true">→</span>
+                                    </button>
+                                    <a href="assets/certificates/raite-2026-certificate.pdf" target="_blank" rel="noopener noreferrer" class="record-link">
+                                        <span>Open PDF</span>
                                         <span class="record-link-arrow" aria-hidden="true">↗</span>
                                     </a>
                                 </div>
@@ -399,14 +409,14 @@
                                     Completed the Future-Proofing the ICT Workforce track on modern software engineering practices.
                                 </p>
                                 <div class="record-actions">
-                                    <a href="assets/certificates/culayit-qa.jpg" target="_blank" rel="noopener noreferrer" class="record-link">
+                                    <button type="button" class="record-link" data-gallery-id="culayit" data-gallery-index="0">
                                         <span>View Q&amp;A Photo</span>
-                                        <span class="record-link-arrow" aria-hidden="true">↗</span>
-                                    </a>
-                                    <a href="assets/certificates/culayit-session.jpg" target="_blank" rel="noopener noreferrer" class="record-link">
+                                        <span class="record-link-arrow" aria-hidden="true">→</span>
+                                    </button>
+                                    <button type="button" class="record-link" data-gallery-id="culayit" data-gallery-index="1">
                                         <span>View Session Photo</span>
-                                        <span class="record-link-arrow" aria-hidden="true">↗</span>
-                                    </a>
+                                        <span class="record-link-arrow" aria-hidden="true">→</span>
+                                    </button>
                                 </div>
                             </div>
                         </article>
@@ -502,21 +512,21 @@
 
                             <!-- Visual Showcase -->
                             <section class="stage-visual-section" aria-label="Project preview">
-                                <div class="stage-viewport">
-                                    <div id="stage-viewport-media" class="stage-viewport-media"></div>
+                                <div class="stage-gallery-controls stage-gallery-controls--top">
+                                    <div id="stage-thumbs" class="stage-thumbs" role="tablist" aria-label="Project views"></div>
+                                    <span id="stage-capture-count" class="stage-capture-count">01 / 02</span>
                                 </div>
 
-                                <div class="stage-gallery-controls">
-                                    <div id="stage-thumbs" class="stage-thumbs" role="tablist" aria-label="Project views"></div>
-                                    <div class="stage-gallery-nav">
-                                        <span id="stage-capture-count" class="stage-capture-count">01 / 02</span>
-                                        <button id="stage-shot-prev" type="button" class="hud-chip-btn stage-step-btn" aria-label="Previous capture">
-                                            <span aria-hidden="true">←</span>
-                                        </button>
-                                        <button id="stage-shot-next" type="button" class="hud-chip-btn stage-step-btn" aria-label="Next capture">
-                                            <span aria-hidden="true">→</span>
-                                        </button>
-                                    </div>
+                                <div id="stage-progress" class="stage-progress exp-gallery-progress" aria-label="Capture progress"></div>
+
+                                <div id="stage-viewport" class="stage-viewport">
+                                    <div id="stage-viewport-media" class="stage-viewport-media"></div>
+                                    <button id="stage-shot-prev" type="button" class="exp-stage-arrow exp-stage-arrow--prev" aria-label="Previous capture">
+                                        <span aria-hidden="true">←</span>
+                                    </button>
+                                    <button id="stage-shot-next" type="button" class="exp-stage-arrow exp-stage-arrow--next" aria-label="Next capture">
+                                        <span aria-hidden="true">→</span>
+                                    </button>
                                 </div>
 
                                 <p id="stage-capture-caption" class="stage-capture-caption"></p>
@@ -617,6 +627,136 @@
                         </div>
                     </aside>
                 </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- Experience Photo Gallery Modal (#exp-gallery-modal)            -->
+        <!-- ============================================================== -->
+        <div id="exp-gallery-modal" hidden role="dialog" aria-modal="true" aria-labelledby="exp-gallery-title">
+            <div class="exp-gallery-dialog">
+                <div class="exp-gallery-topbar">
+                    <div class="exp-gallery-topbar-left">
+                        <span class="hud-brand-mark" aria-hidden="true"></span>
+                        <span id="exp-gallery-kicker" class="exp-gallery-kicker">Experience Gallery</span>
+                        <span class="meta-sep" aria-hidden="true">/</span>
+                        <span id="exp-gallery-count" class="exp-gallery-count">01 / 02</span>
+                    </div>
+                    <div class="exp-gallery-topbar-actions">
+                        <span class="stage-modal-outside-hint">ESC or click outside</span>
+                        <button id="exp-gallery-close" type="button" class="hud-chip-btn">
+                            <span>Close</span>
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4-second Segmented Auto-Scroll Progress Bar -->
+                <div id="exp-gallery-progress" class="exp-gallery-progress" aria-label="Slide progress"></div>
+
+                <!-- Header -->
+                <header class="exp-gallery-header">
+                    <h2 id="exp-gallery-title" class="exp-gallery-title">CULAYIT Caravan</h2>
+                    <span id="exp-gallery-org" class="exp-gallery-org">Pampanga State University</span>
+                </header>
+
+                <!-- Fluid Spring-Driven Viewport (1:1 Pointer Drag + Rubber-Band + Momentum) -->
+                <div id="exp-gallery-stage" class="exp-gallery-stage">
+                    <div id="exp-gallery-track" class="exp-gallery-track"></div>
+
+                    <button id="exp-gallery-prev" type="button" class="exp-stage-arrow exp-stage-arrow--prev" aria-label="Previous photo">
+                        <span aria-hidden="true">←</span>
+                    </button>
+                    <button id="exp-gallery-next" type="button" class="exp-stage-arrow exp-stage-arrow--next" aria-label="Next photo">
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+
+                <!-- Caption, External Link & Filmstrip -->
+                <footer class="exp-gallery-footer">
+                    <div class="exp-gallery-meta-row">
+                        <div class="exp-gallery-caption-wrap">
+                            <span id="exp-gallery-slide-label" class="exp-gallery-slide-label">Open Forum &amp; Q&amp;A</span>
+                            <p id="exp-gallery-caption" class="exp-gallery-caption"></p>
+                        </div>
+                        <a id="exp-gallery-ext-link" href="#" target="_blank" rel="noopener noreferrer" class="hud-chip-btn exp-ext-link" hidden>
+                            <span id="exp-gallery-ext-label">Open PDF</span>
+                            <span aria-hidden="true">↗</span>
+                        </a>
+                    </div>
+                    <div id="exp-gallery-thumbs" class="exp-gallery-thumbs" role="tablist" aria-label="Gallery thumbnails"></div>
+                </footer>
+            </div>
+        </div>
+
+        <!-- 5-Minute ASCII Eye Easter Egg -->
+        <svg id="ascii-eye-beam" class="ascii-eye-beam" hidden aria-hidden="true">
+            <defs>
+                <linearGradient id="eye-beam-grad" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffb000" stop-opacity="0.34"/>
+                    <stop offset="70%" stop-color="#ffb000" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#ffb000" stop-opacity="0.02"/>
+                </linearGradient>
+            </defs>
+            <polygon id="ascii-eye-cone" fill="url(#eye-beam-grad)"/>
+            <line id="ascii-eye-scanline" class="ascii-eye-scanline"/>
+            <rect id="ascii-eye-scanbox" class="ascii-eye-scanbox" rx="3"/>
+        </svg>
+        <div id="ascii-eye-easter" class="ascii-eye-easter" hidden aria-hidden="true">
+            <pre id="ascii-eye-pre" class="ascii-eye-pre"></pre>
+        </div>
+
+        <!-- Secret "ragestorm" Easter Egg Overlay -->
+        <div id="ragestorm-overlay" class="ragestorm-overlay" hidden role="dialog" aria-modal="true" aria-label="Secret Encounter">
+            <button id="ragestorm-close" type="button" class="hud-chip-btn ragestorm-close-btn">
+                <span>ESC</span>
+                <span aria-hidden="true">×</span>
+            </button>
+
+            <!-- Outcomes 1 & 2: Typewriter Quote Overlay -->
+            <div id="ragestorm-quote-wrap" class="ragestorm-quote-wrap" hidden>
+                <p class="ragestorm-quote-line">
+                    <span id="ragestorm-quote-text"></span><span class="ragestorm-caret" aria-hidden="true"></span>
+                </p>
+                <span id="ragestorm-quote-hint" class="ragestorm-quote-hint">Click or press ESC to continue</span>
+            </div>
+
+            <!-- Outcome 3: Secret Tree Room -->
+            <div id="ragestorm-tree-room" class="ragestorm-tree-room" hidden>
+                <button id="ragestorm-tree-btn" type="button" class="ragestorm-tree-btn" aria-label="Inspect the tree">
+                    <pre id="ragestorm-tree-art" class="ragestorm-tree-art"></pre>
+                    <span id="ragestorm-tree-prompt" class="ragestorm-tree-prompt">Inspect the tree</span>
+                </button>
+
+                <div id="ragestorm-dialogue" class="ragestorm-dialogue" hidden>
+                    <div class="ragestorm-dialogue-row">
+                        <pre id="ragestorm-egg-art" class="ragestorm-egg-art" hidden aria-hidden="true"> .-.
+(   )
+ '-'</pre>
+                        <p id="ragestorm-dialogue-text" class="ragestorm-dialogue-text"></p>
+                    </div>
+
+                    <div id="ragestorm-choices" class="ragestorm-choices" hidden>
+                        <button id="ragestorm-yes" type="button" class="ragestorm-choice-btn">
+                            <span class="ragestorm-choice-ptr" aria-hidden="true">▶</span>
+                            <span>Yes</span>
+                        </button>
+                        <button id="ragestorm-no" type="button" class="ragestorm-choice-btn">
+                            <span class="ragestorm-choice-ptr" aria-hidden="true">▶</span>
+                            <span>No</span>
+                        </button>
+                    </div>
+
+                    <span id="ragestorm-dialogue-next" class="ragestorm-dialogue-next" hidden>▼</span>
+                </div>
+            </div>
+
+            <!-- Hidden YouTube Audio Container for Secret Tree Room -->
+            <div id="ragestorm-bgm" aria-hidden="true"></div>
+
+            <!-- Weird Flashy CRT Glitch Reboot Veil -->
+            <div id="ragestorm-glitch-veil" class="ragestorm-glitch-veil" hidden aria-hidden="true">
+                <div class="ragestorm-glitch-beam"></div>
             </div>
         </div>
 

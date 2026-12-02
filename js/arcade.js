@@ -1,7 +1,10 @@
-import { ArcadeCabinet3D } from './cabinet3d.js?v=7';
-import { RetroShaderBg } from './shaders8bit.js?v=6';
-import { StageController } from './stages.js?v=18';
+import { ArcadeCabinet3D } from './cabinet3d.js?v=8';
+import { RetroShaderBg } from './shaders8bit.js?v=9';
+import { StageController } from './stages.js?v=20';
 import { MailBeamController } from './mailbeam.js?v=6';
+import { ExperienceGalleryController } from './gallery.js?v=2';
+import { AsciiEyeController } from './asciieye.js?v=6';
+import { RagestormController } from './ragestorm.js?v=3';
 
 /* ======================================================================
    Procedural Retro 8-Bit Web Audio Engine (Zero External Assets)
@@ -188,6 +191,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const audio = new ArcadeAudio();
     const shaderBg = new RetroShaderBg(shaderBgCanvas);
     const stageController = new StageController(audio);
+    const galleryController = new ExperienceGalleryController(audio);
+    const asciiEye = new AsciiEyeController();
+    new RagestormController(audio);
     new MailBeamController(audio);
 
     // Copy email button inside hero with subtle blur-masked crossfade
@@ -276,21 +282,52 @@ document.addEventListener('DOMContentLoaded', () => {
         heroNameCaretEl?.classList.add('is-typing');
 
         let cursor = 0;
-        const stepNext = () => {
+
+        const typeForward = () => {
+            if (!entered) return;
+            if (document.hidden) {
+                typeTimers.push(window.setTimeout(typeForward, 400));
+                return;
+            }
+            heroNameCaretEl?.classList.remove('is-settling');
+            heroNameCaretEl?.classList.add('is-typing');
+
             cursor += 1;
             heroNameTypedEl.textContent = HERO_NAME_TEXT.slice(0, cursor);
 
             if (cursor < HERO_NAME_TEXT.length) {
                 const ch = HERO_NAME_TEXT[cursor - 1];
-                const delay = ch === ' ' ? 115 : 72 + ((cursor * 17) % 18);
-                typeTimers.push(window.setTimeout(stepNext, delay));
+                const delay = ch === ' ' ? 120 : 74 + ((cursor * 17) % 18);
+                typeTimers.push(window.setTimeout(typeForward, delay));
             } else {
                 heroNameCaretEl?.classList.remove('is-typing');
                 heroNameCaretEl?.classList.add('is-settling');
+                typeTimers.push(window.setTimeout(eraseBackward, 3600));
             }
         };
 
-        typeTimers.push(window.setTimeout(stepNext, initialDelay));
+        const eraseBackward = () => {
+            if (!entered) return;
+            if (document.hidden) {
+                typeTimers.push(window.setTimeout(eraseBackward, 400));
+                return;
+            }
+            heroNameCaretEl?.classList.remove('is-settling');
+            heroNameCaretEl?.classList.add('is-typing');
+
+            cursor -= 1;
+            heroNameTypedEl.textContent = HERO_NAME_TEXT.slice(0, Math.max(0, cursor));
+
+            if (cursor > 0) {
+                typeTimers.push(window.setTimeout(eraseBackward, 38));
+            } else {
+                heroNameCaretEl?.classList.remove('is-typing');
+                heroNameCaretEl?.classList.add('is-settling');
+                typeTimers.push(window.setTimeout(typeForward, 460));
+            }
+        };
+
+        typeTimers.push(window.setTimeout(typeForward, initialDelay));
     }
 
     resetHeroTypewriter();
@@ -349,6 +386,8 @@ document.addEventListener('DOMContentLoaded', () => {
             portfolioRoot.setAttribute('tabindex', '-1');
             portfolioRoot.focus({ preventScroll: true });
         }
+
+        asciiEye.arm();
     }
 
     function startCabinetSequence() {
@@ -373,6 +412,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.clearTimeout(fadeTimer);
         entered = false;
         stageController.close(true);
+        galleryController.close(true, true);
         resetHeroTypewriter();
 
         window.scrollTo({ top: 0, behavior: 'instant' });

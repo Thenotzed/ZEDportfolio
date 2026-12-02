@@ -540,10 +540,14 @@ function renderMockupSvg(mockupKey) {
     return mockups[mockupKey] || mockups['municipal-chat'];
 }
 
+const STAGE_AUTO_INTERVAL_MS = 4000;
+
 export class StageController {
     constructor(audio) {
         this.audio = audio;
-        this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this.finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+        this.prefersReducedMotion = this.reducedMotionQuery.matches;
 
         this.modalEl = document.getElementById('stage-modal');
         this.modalDialogEl = this.modalEl?.querySelector('.stage-modal-dialog');
@@ -559,7 +563,11 @@ export class StageController {
         this.modalTechEl = document.getElementById('stage-modal-tech');
         this.modalRepoSlotEl = document.getElementById('stage-modal-repo');
 
+        this.viewportBoxEl = document.getElementById('stage-viewport');
         this.viewportEl = document.getElementById('stage-viewport-media');
+        this.progressEl = document.getElementById('stage-progress');
+        this.autoPlayBtn = document.getElementById('stage-autoplay');
+        this.autoPlayLabelEl = document.getElementById('stage-autoplay-label');
         this.captureBadgeEl = document.getElementById('stage-capture-badge');
         this.captureCountEl = document.getElementById('stage-capture-count');
         this.captureCaptionEl = document.getElementById('stage-capture-caption');
@@ -583,8 +591,89 @@ export class StageController {
         this.closeTimer = null;
         this.openRaf = null;
 
+        // 4-second auto-roll state
+        this.autoRafId = null;
+        this.autoLastTime = 0;
+        this.autoElapsedMs = 0;
+        this.userPaused = this.prefersReducedMotion;
+        this.isHoveringViewport = false;
+        this.isTabHidden = document.hidden;
+        this.progressFills = [];
+
         if (!this.modalEl || this.stageCards.length === 0) return;
         this._bindEvents();
+    }
+
+    _canAutoAdvance() {
+        const shots = STAGES[this.activeStageIndex]?.screenshots;
+        return (
+            this.isOpen &&
+            Array.isArray(shots) &&
+            shots.length > 1 &&
+            !this.isTabHidden
+        );
+    }
+
+    _startAutoLoop() {
+        if (this.autoRafId !== null) return;
+        this.autoLastTime = performance.now();
+        this.autoRafId = window.requestAnimationFrame(this._tickAuto);
+    }
+
+    _stopAutoLoop() {
+        if (this.autoRafId !== null) {
+            window.cancelAnimationFrame(this.autoRafId);
+            this.autoRafId = null;
+        }
+    }
+
+    _tickAuto = (now) => {
+        if (!this.isOpen) {
+            this.autoRafId = null;
+            return;
+        }
+
+        const dtMs = Math.min(now - this.autoLastTime, 48);
+        this.autoLastTime = now;
+
+        if (this._canAutoAdvance()) {
+            this.autoElapsedMs += dtMs;
+            if (this.autoElapsedMs >= STAGE_AUTO_INTERVAL_MS) {
+                this.autoElapsedMs = 0;
+                const shots = STAGES[this.activeStageIndex].screenshots;
+                this.activeShotIndex = (this.activeShotIndex + 1) % shots.length;
+                this._renderActiveShot(true);
+            }
+            this._syncProgressBars();
+        }
+
+        this.autoRafId = window.requestAnimationFrame(this._tickAuto);
+    };
+
+    _syncProgressBars() {
+        const ratio = Math.max(0, Math.min(1, this.autoElapsedMs / STAGE_AUTO_INTERVAL_MS));
+        this.progressFills.forEach((fill, idx) => {
+            if (idx < this.activeShotIndex) {
+                fill.style.transform = 'scaleX(1)';
+            } else if (idx === this.activeShotIndex) {
+                fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+            } else {
+                fill.style.transform = 'scaleX(0)';
+            }
+        });
+    }
+
+    _updateAutoPlayUi() {
+        if (!this.autoPlayBtn || !this.autoPlayLabelEl) return;
+        const shots = STAGES[this.activeStageIndex]?.screenshots || [];
+        const multi = shots.length > 1;
+        this.autoPlayBtn.hidden = !multi;
+        if (!multi) return;
+
+        const isRunning = !this.userPaused;
+        this.autoPlayBtn.setAttribute('aria-pressed', isRunning ? 'true' : 'false');
+        this.autoPlayBtn.classList.toggle('is-active', isRunning);
+        this.autoPlayLabelEl.textContent = isRunning ? 'Auto 4s' : 'Paused';
     }
 
     _clearSwapTimers() {
@@ -651,6 +740,29 @@ export class StageController {
         this.prevShotBtn?.addEventListener('click', () => this.stepShot(-1, true));
         this.nextShotBtn?.addEventListener('click', () => this.stepShot(1, true));
 
+        this.autoPlayBtn?.addEventListener('click', () => {
+            this.userPaused = !this.userPaused;
+            this.audio?.playMenuHover?.();
+            this._updateAutoPlayUi();
+        });
+
+        this.viewportBoxEl?.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'mouse' && this.finePointerQuery.matches) {
+                this.isHoveringViewport = true;
+            }
+        });
+
+        this.viewportBoxEl?.addEventListener('pointerleave', () => {
+            this.isHoveringViewport = false;
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            this.isTabHidden = document.hidden;
+            if (!document.hidden && this.isOpen) {
+                this.autoLastTime = performance.now();
+            }
+        });
+
         this.prevStageBtn?.addEventListener('click', () => {
             const nextIdx = (this.activeStageIndex - 1 + STAGES.length) % STAGES.length;
             this.switchStageInModal(nextIdx);
@@ -676,6 +788,13 @@ export class StageController {
             } else if (e.key === 'ArrowRight') {
                 e.preventDefault();
                 this.stepShot(1, false);
+            } else if (e.key === ' ') {
+                const shots = STAGES[this.activeStageIndex]?.screenshots || [];
+                if (shots.length <= 1) return;
+                if (e.target && ['BUTTON', 'A'].includes(e.target.tagName)) return;
+                e.preventDefault();
+                this.userPaused = !this.userPaused;
+                this._updateAutoPlayUi();
             }
         });
     }
@@ -691,8 +810,12 @@ export class StageController {
         if (idx < 0 || idx >= STAGES.length) return;
         this._clearSwapTimers();
         this._clearVisibilityTimers();
+        this.prefersReducedMotion = this.reducedMotionQuery.matches;
         this.activeStageIndex = idx;
         this.activeShotIndex = 0;
+        this.autoElapsedMs = 0;
+        this.userPaused = this.prefersReducedMotion;
+        this.isHoveringViewport = false;
 
         this.audio?.playStageSelect?.();
         this._renderStageModal();
@@ -702,6 +825,7 @@ export class StageController {
         if (this.modalScrollEl) this.modalScrollEl.scrollTop = 0;
         this.isOpen = true;
         document.body.classList.add('stage-open');
+        this._startAutoLoop();
 
         if (this.prefersReducedMotion) {
             this.modalEl.classList.add('is-open');
@@ -721,6 +845,7 @@ export class StageController {
         this._clearVisibilityTimers();
         this.activeStageIndex = idx;
         this.activeShotIndex = 0;
+        this.autoElapsedMs = 0;
         this.audio?.playStageSelect?.();
 
         const applyStage = () => {
@@ -731,6 +856,7 @@ export class StageController {
             this.isOpen = true;
             document.body.classList.add('stage-open');
             this.modalContentEl?.classList.remove('is-swapping');
+            this._startAutoLoop();
         };
 
         if (this.prefersReducedMotion || !this.modalContentEl) {
@@ -809,6 +935,34 @@ export class StageController {
             this.modalRepoSlotEl.appendChild(status);
         }
 
+        // Segmented 4-second auto-scroll progress bar
+        this.progressFills = [];
+        if (this.progressEl) {
+            this.progressEl.innerHTML = '';
+            const multi = stage.screenshots.length > 1;
+            this.progressEl.hidden = !multi;
+            if (multi) {
+                stage.screenshots.forEach((shot, idx) => {
+                    const seg = document.createElement('button');
+                    seg.type = 'button';
+                    seg.className = 'exp-progress-seg';
+                    seg.setAttribute('aria-label', `Go to view ${idx + 1}: ${shot.label}`);
+                    const fill = document.createElement('span');
+                    fill.className = 'exp-progress-fill';
+                    seg.appendChild(fill);
+                    seg.addEventListener('click', () => {
+                        if (idx === this.activeShotIndex) return;
+                        this.activeShotIndex = idx;
+                        this.autoElapsedMs = 0;
+                        this.audio?.playMenuHover?.();
+                        this._renderActiveShot(true);
+                    });
+                    this.progressEl.appendChild(seg);
+                    this.progressFills.push(fill);
+                });
+            }
+        }
+
         // Gallery View Tabs
         this.thumbsEl.innerHTML = '';
         stage.screenshots.forEach((shot, idx) => {
@@ -821,12 +975,15 @@ export class StageController {
             btn.addEventListener('click', () => {
                 if (idx === this.activeShotIndex) return;
                 this.activeShotIndex = idx;
+                this.autoElapsedMs = 0;
                 this.audio?.playMenuHover?.();
                 this._renderActiveShot(true);
             });
             this.thumbsEl.appendChild(btn);
         });
 
+        this.autoElapsedMs = 0;
+        this._updateAutoPlayUi();
         this._renderActiveShot(false);
     }
 
@@ -834,6 +991,9 @@ export class StageController {
         const stage = STAGES[this.activeStageIndex];
         const shots = stage.screenshots;
         const shot = shots[this.activeShotIndex] || shots[0];
+
+        this.autoElapsedMs = 0;
+        this._syncProgressBars();
 
         this.captureCountEl.textContent = `0${this.activeShotIndex + 1} / 0${shots.length}`;
         this.captureCaptionEl.textContent = shot.caption;
@@ -881,7 +1041,9 @@ export class StageController {
 
     stepShot(delta, animate = true) {
         const shots = STAGES[this.activeStageIndex].screenshots;
+        if (shots.length <= 1) return;
         this.activeShotIndex = (this.activeShotIndex + delta + shots.length) % shots.length;
+        this.autoElapsedMs = 0;
         this.audio?.playMenuHover?.();
         this._renderActiveShot(animate);
     }
@@ -889,8 +1051,10 @@ export class StageController {
     close(silent = false, instant = false) {
         this._clearSwapTimers();
         this._clearVisibilityTimers();
+        this._stopAutoLoop();
         const wasOpen = this.isOpen;
         this.isOpen = false;
+        this.isHoveringViewport = false;
 
         document.body.classList.remove('stage-open');
 
