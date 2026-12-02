@@ -11,7 +11,7 @@
    ========================================================================== */
 
 const SECRET_WORD = 'ragestorm';
-const TREE_YT_VIDEO_ID = 'k22qHUma93k';
+const TREE_BGM_SRC = 'assets/audio/tree-theme.mp3';
 
 const TEXT_OUTCOMES = [
     'ragestorm huh? how about we play later?',
@@ -56,7 +56,7 @@ const CHAR_MAP = {
     P: { cls: 'rs-ground', ch: '█' }
 };
 
-function buildAsciiTreeHtml(tick = 0) {
+function buildAsciiTreeHtml() {
     return TREE_ROWS.map((row, rowIdx) => {
         let out = '';
         let runCls = null;
@@ -78,16 +78,18 @@ function buildAsciiTreeHtml(tick = 0) {
             const code = row[i];
             const spec = CHAR_MAP[code];
             const cls = spec ? spec.cls : null;
-            let ch = spec ? spec.ch : ' ';
+            const ch = spec ? spec.ch : ' ';
+            const leftCode = i > 0 ? row[i - 1] : ' ';
+            const rightCode = i < row.length - 1 ? row[i + 1] : ' ';
+            const isFoliageEdge =
+                isCanopyRow &&
+                (code === 'R' || code === 'M') &&
+                (leftCode !== code || rightCode !== code || rowIdx <= 2 || ((i * 5 + rowIdx * 3) % 7 === 0));
 
-            // Subtle organic breeze shimmer on crimson & magenta foliage edges
-            if (isCanopyRow && (code === 'R' || code === 'M')) {
-                const wave = (i * 3 + rowIdx * 5 + tick) % 13;
-                if (wave === 0) {
-                    ch = code === 'R' ? '▓' : '▒';
-                } else if (wave === 6 && code === 'M') {
-                    ch = '█';
-                }
+            if (isFoliageEdge) {
+                flush();
+                out += `<span class="${cls} rs-leaf-flutter" data-base="${ch}">${ch}</span>`;
+                continue;
             }
 
             if (cls !== runCls) {
@@ -112,6 +114,7 @@ export class RagestormController {
 
         this.overlayEl = document.getElementById('ragestorm-overlay');
         this.closeBtn = document.getElementById('ragestorm-close');
+        this.mobileTriggerBtn = document.getElementById('ragestorm-mobile-trigger');
         this.quoteWrapEl = document.getElementById('ragestorm-quote-wrap');
         this.quoteTextEl = document.getElementById('ragestorm-quote-text');
         this.quoteHintEl = document.getElementById('ragestorm-quote-hint');
@@ -129,7 +132,10 @@ export class RagestormController {
         this.noBtn = document.getElementById('ragestorm-no');
         this.eggArtEl = document.getElementById('ragestorm-egg-art');
         this.glitchVeilEl = document.getElementById('ragestorm-glitch-veil');
-        this.bgmContainerEl = document.getElementById('ragestorm-bgm');
+        this.bgmAudio = new Audio(TREE_BGM_SRC);
+        this.bgmAudio.loop = true;
+        this.bgmAudio.preload = 'auto';
+        this.bgmAudio.volume = 0.58;
 
         this.keyBuffer = '';
         this.isOpen = false;
@@ -142,10 +148,13 @@ export class RagestormController {
         this.typeTimers = [];
         this.leafTimer = null;
         this.leafTick = 0;
+        this.leafSpans = [];
+        this.scrambleTimer = null;
 
         if (!this.overlayEl) return;
         if (this.treeArtEl) {
             this.treeArtEl.innerHTML = buildAsciiTreeHtml();
+            this.leafSpans = Array.from(this.treeArtEl.querySelectorAll('.rs-leaf-flutter'));
         }
 
         this._bindEvents();
@@ -221,6 +230,10 @@ export class RagestormController {
             if (!this.isRebooting) this.close();
         });
 
+        this.mobileTriggerBtn?.addEventListener('click', () => {
+            if (!this.isRebooting && !this.isOpen) this.open();
+        });
+
         this.quoteWrapEl?.addEventListener('click', () => {
             if (!this.isOpen || this.mode !== 'quote') return;
             if (this.isTyping) {
@@ -270,13 +283,6 @@ export class RagestormController {
             return;
         }
 
-        if (this.prefersReducedMotion) {
-            el.textContent = text;
-            this.isTyping = false;
-            onDone?.();
-            return;
-        }
-
         el.textContent = '';
         this.isTyping = true;
         let i = 0;
@@ -308,12 +314,22 @@ export class RagestormController {
 
     _startLeafBreeze() {
         this._stopLeafBreeze();
-        if (this.prefersReducedMotion || !this.treeArtEl) return;
+        if (!this.treeArtEl || this.leafSpans.length === 0) return;
+        const rustleGlyphs = ['█', '▓', '▒'];
         this.leafTimer = window.setInterval(() => {
             if (!this.isOpen || this.mode !== 'tree' || document.hidden) return;
             this.leafTick += 1;
-            this.treeArtEl.innerHTML = buildAsciiTreeHtml(this.leafTick);
-        }, 420);
+            const total = this.leafSpans.length;
+            for (let i = 0; i < total; i++) {
+                const span = this.leafSpans[i];
+                const phase = (i * 5 + this.leafTick) % 11;
+                if (phase === 0) {
+                    span.textContent = rustleGlyphs[(this.leafTick + i) % rustleGlyphs.length];
+                } else if (phase === 3) {
+                    span.textContent = span.dataset.base || '█';
+                }
+            }
+        }, 320);
     }
 
     _stopLeafBreeze() {
@@ -321,24 +337,33 @@ export class RagestormController {
             window.clearInterval(this.leafTimer);
             this.leafTimer = null;
         }
+        if (this.leafSpans.length > 0) {
+            this.leafSpans.forEach((span) => {
+                span.textContent = span.dataset.base || '█';
+            });
+        }
     }
 
     _startTreeBgm() {
-        if (!this.bgmContainerEl || this.audio?.muted) return;
-        this._stopTreeBgm();
-        const iframe = document.createElement('iframe');
-        iframe.src = `https://www.youtube.com/embed/${TREE_YT_VIDEO_ID}?autoplay=1&loop=1&playlist=${TREE_YT_VIDEO_ID}&controls=0&playsinline=1&rel=0`;
-        iframe.title = 'Secret Tree Room Theme';
-        iframe.allow = 'autoplay; encrypted-media';
-        iframe.width = '1';
-        iframe.height = '1';
-        iframe.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;';
-        this.bgmContainerEl.appendChild(iframe);
+        if (!this.bgmAudio || this.audio?.muted) return;
+        try {
+            this.bgmAudio.currentTime = 0;
+            const p = this.bgmAudio.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(() => {});
+            }
+        } catch (_) {
+            // Ignore autoplay restriction errors
+        }
     }
 
     _stopTreeBgm() {
-        if (this.bgmContainerEl) {
-            this.bgmContainerEl.innerHTML = '';
+        if (!this.bgmAudio) return;
+        try {
+            this.bgmAudio.pause();
+            this.bgmAudio.currentTime = 0;
+        } catch (_) {
+            // Ignore
         }
     }
 
@@ -448,20 +473,33 @@ export class RagestormController {
             if (!ctx) return;
 
             const now = ctx.currentTime;
-            const freqs = [880, 210, 620, 140, 480, 95, 55];
+            const freqs = [960, 190, 710, 130, 520, 92, 62];
             freqs.forEach((f, idx) => {
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
                 osc.frequency.setValueAtTime(f, now + idx * 0.11);
-                osc.frequency.exponentialRampToValueAtTime(Math.max(35, f * 0.45), now + idx * 0.11 + 0.1);
-                gain.gain.setValueAtTime(0.06, now + idx * 0.11);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.11);
+                osc.frequency.exponentialRampToValueAtTime(Math.max(32, f * 0.42), now + idx * 0.11 + 0.1);
+                gain.gain.setValueAtTime(0.065, now + idx * 0.11);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.115);
                 osc.connect(gain);
                 gain.connect(ctx.destination);
                 osc.start(now + idx * 0.11);
                 osc.stop(now + idx * 0.11 + 0.12);
             });
+
+            // Low CRT power-down thump as cathode collapses
+            const thump = ctx.createOscillator();
+            const thumpGain = ctx.createGain();
+            thump.type = 'sine';
+            thump.frequency.setValueAtTime(140, now + 0.85);
+            thump.frequency.exponentialRampToValueAtTime(28, now + 1.38);
+            thumpGain.gain.setValueAtTime(0.11, now + 0.85);
+            thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.42);
+            thump.connect(thumpGain);
+            thumpGain.connect(ctx.destination);
+            thump.start(now + 0.85);
+            thump.stop(now + 1.44);
         } catch (_) {
             // Ignore audio errors
         }
@@ -475,23 +513,51 @@ export class RagestormController {
         this._stopLeafBreeze();
         this.choicesEl.hidden = true;
         if (this.closeBtn) this.closeBtn.hidden = true;
+        if (this.dialogNextEl) this.dialogNextEl.hidden = true;
         this._playGlitchAudio();
+
+        const glitchedLines = [
+            '* ERR://REFUSED_EGG // 0xDEAD',
+            '* █▓▒░ SIGNAL LOST ░▒▓█',
+            '* RECALIBRATING TIMELINE...',
+            '* !! MEMORY PARITY FAULT !!',
+            '* ░░ DISCHARGING CATHODE ░░'
+        ];
+        let scrambleIdx = 0;
+        if (this.dialogTextEl) {
+            this.dialogTextEl.textContent = glitchedLines[0];
+        }
+        window.clearInterval(this.scrambleTimer);
+        this.scrambleTimer = window.setInterval(() => {
+            scrambleIdx += 1;
+            if (this.dialogTextEl) {
+                this.dialogTextEl.textContent = glitchedLines[scrambleIdx % glitchedLines.length];
+            }
+        }, 70);
+
+        window.setTimeout(() => {
+            window.clearInterval(this.scrambleTimer);
+            this.scrambleTimer = null;
+        }, 850);
 
         if (this.glitchVeilEl) {
             this.glitchVeilEl.hidden = false;
-            window.requestAnimationFrame(() => {
-                this.glitchVeilEl.classList.add('is-rebooting');
-            });
+            this.glitchVeilEl.classList.remove('is-rebooting');
+            // Force layout reflow so CSS animations are guaranteed to start cleanly
+            void this.glitchVeilEl.offsetWidth;
+            this.glitchVeilEl.classList.add('is-rebooting');
         }
 
+        this.overlayEl.classList.remove('is-glitch-reboot');
+        void this.overlayEl.offsetWidth;
         this.overlayEl.classList.add('is-glitch-reboot');
         document.body.classList.add('rs-body-glitch');
 
-        const rebootDelay = this.prefersReducedMotion ? 520 : 1280;
         window.setTimeout(() => {
+            window.clearInterval(this.scrambleTimer);
             // Restart the website fresh at the 3D arcade intro
-            window.location.href = window.location.pathname;
-        }, rebootDelay);
+            window.location.replace(window.location.pathname);
+        }, 1550);
     }
 
     close() {

@@ -23,8 +23,8 @@
 
     <!-- Stylesheets & Module Orchestrator -->
     <link rel="stylesheet" href="css/arcade.css?v=6">
-    <link rel="stylesheet" href="css/retro-portfolio.css?v=23">
-    <script type="module" src="js/arcade.js?v=33"></script>
+    <link rel="stylesheet" href="css/retro-portfolio.css?v=26">
+    <script type="module" src="js/arcade.js?v=36"></script>
 </head>
 <body class="arcade-locked crt-fx-high">
 
@@ -469,9 +469,15 @@
 
         <!-- Footer -->
         <footer class="retro-footer">
-            <div class="retro-container retro-footer-inner">
-                <span>© 2026 Josef Zedril Duran</span>
-                <span>Pampanga, Philippines</span>
+            <div class="retro-container">
+                <div class="retro-footer-inner">
+                    <span>© 2026 Josef Zedril Duran</span>
+                    <span>Pampanga, Philippines</span>
+                </div>
+                <div class="retro-footer-secret-row">
+                    <span class="footer-secret-cipher" title="base64">dHlwZSB0byBzZWUgbWUgInJhZ2VzdG9ybSI=</span>
+                    <button id="ragestorm-mobile-trigger" type="button" class="ragestorm-mobile-trigger" aria-label="Trigger ragestorm secret">ragestorm</button>
+                </div>
             </div>
         </footer>
 
@@ -750,14 +756,13 @@
                     <span id="ragestorm-dialogue-next" class="ragestorm-dialogue-next" hidden>▼</span>
                 </div>
             </div>
+        </div>
 
-            <!-- Hidden YouTube Audio Container for Secret Tree Room -->
-            <div id="ragestorm-bgm" aria-hidden="true"></div>
-
-            <!-- Weird Flashy CRT Glitch Reboot Veil -->
-            <div id="ragestorm-glitch-veil" class="ragestorm-glitch-veil" hidden aria-hidden="true">
-                <div class="ragestorm-glitch-beam"></div>
-            </div>
+        <!-- Weird Flashy CRT Glitch Reboot Veil (outside overlay so collapse/flash renders full-screen) -->
+        <div id="ragestorm-glitch-veil" class="ragestorm-glitch-veil" hidden aria-hidden="true">
+            <div class="ragestorm-glitch-scanlines"></div>
+            <div class="ragestorm-glitch-beam"></div>
+            <div class="ragestorm-glitch-dot"></div>
         </div>
 
         <!-- Email Dispatch Confirmation Toast -->

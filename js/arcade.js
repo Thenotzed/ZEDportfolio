@@ -1,10 +1,10 @@
 import { ArcadeCabinet3D } from './cabinet3d.js?v=8';
-import { RetroShaderBg } from './shaders8bit.js?v=9';
+import { RetroShaderBg } from './shaders8bit.js?v=10';
 import { StageController } from './stages.js?v=20';
 import { MailBeamController } from './mailbeam.js?v=6';
 import { ExperienceGalleryController } from './gallery.js?v=2';
 import { AsciiEyeController } from './asciieye.js?v=6';
-import { RagestormController } from './ragestorm.js?v=3';
+import { RagestormController } from './ragestorm.js?v=6';
 
 /* ======================================================================
    Procedural Retro 8-Bit Web Audio Engine (Zero External Assets)
@@ -257,11 +257,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetHeroTypewriter() {
         clearTypeTimers();
         if (!heroNameTypedEl) return;
-        if (prefersReducedMotion) {
-            heroNameTypedEl.textContent = HERO_NAME_TEXT;
-            heroNameCaretEl?.classList.remove('is-typing', 'is-settling', 'is-done');
-            return;
-        }
         heroNameTypedEl.textContent = '';
         heroNameCaretEl?.classList.remove('is-typing', 'is-settling', 'is-done');
     }
@@ -269,13 +264,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function playHeroTypewriter(initialDelay = 220) {
         clearTypeTimers();
         if (!heroNameTypedEl) return;
-
-        if (prefersReducedMotion) {
-            heroNameTypedEl.textContent = HERO_NAME_TEXT;
-            heroNameCaretEl?.classList.remove('is-typing', 'is-settling');
-            heroNameCaretEl?.classList.add('is-done');
-            return;
-        }
 
         heroNameTypedEl.textContent = '';
         heroNameCaretEl?.classList.remove('is-settling', 'is-done');

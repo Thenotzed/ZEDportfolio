@@ -263,7 +263,7 @@ export class RetroShaderBg {
                 this.rafId = null;
                 return;
             }
-            const t = this.prefersReducedMotion ? 0 : (now - this.startTime) / 1000;
+            const t = (now - this.startTime) / 1000;
             this.smoothMouse.x += (this.mouse.x - this.smoothMouse.x) * 0.11;
             this.smoothMouse.y += (this.mouse.y - this.smoothMouse.y) * 0.11;
 
