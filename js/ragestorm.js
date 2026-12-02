@@ -12,11 +12,42 @@
 
 const SECRET_WORD = 'ragestorm';
 const TREE_BGM_SRC = 'assets/audio/tree-theme.mp3';
+const TREE_CHANCE = 0.25; // 1 in 4 chance to unlock the Secret Tree Room
 
 const TEXT_OUTCOMES = [
     'ragestorm huh? how about we play later?',
     'ragestorm... thats a name i havent heard in years'
 ];
+
+// Miniature ASCII multiverse fragments that multiply across the screen on receiving the Egg
+const MULTIVERSE_ASCII_SHAPES = [
+    {
+        kind: 'tree',
+        art: '   ███\n ███████\n  ▓▓██▓\n    █\n  █████'
+    },
+    {
+        kind: 'egg',
+        art: '  .-.\n ( @ )\n  \'-\''
+    },
+    {
+        kind: 'egg-glow',
+        art: '  .-.\n (   )\n  \'-\''
+    },
+    {
+        kind: 'eye',
+        art: ' .-~-.\n< (@) >\n \'-_-\''
+    },
+    {
+        kind: 'rift',
+        art: '╔═══════╗\n║ RIFT  ║\n╚═══════╝'
+    },
+    {
+        kind: 'tree-tall',
+        art: '  ▄███▄\n ███████\n  ▀▓█▓▀\n   ▐█▌\n  ▀▀▀▀▀'
+    }
+];
+
+const MULTIVERSE_TINTS = ['amber', 'crimson', 'cyan', 'magenta', 'ivory'];
 
 // Color-coded ASCII rendition of the crimson/magenta tree on the purple stepped clearing
 // Legend: R = crimson canopy, M = magenta foliage, T = dark gnarled trunk/roots, P = purple clearing
@@ -114,10 +145,16 @@ export class RagestormController {
 
         this.overlayEl = document.getElementById('ragestorm-overlay');
         this.closeBtn = document.getElementById('ragestorm-close');
+        this.rerollBtn = document.getElementById('ragestorm-reroll');
         this.mobileTriggerBtn = document.getElementById('ragestorm-mobile-trigger');
         this.quoteWrapEl = document.getElementById('ragestorm-quote-wrap');
         this.quoteTextEl = document.getElementById('ragestorm-quote-text');
+        this.secretHintEl = document.getElementById('ragestorm-secret-hint');
         this.quoteHintEl = document.getElementById('ragestorm-quote-hint');
+
+        this.multiverseEl = document.getElementById('ragestorm-multiverse');
+        this.multiverseNodesEl = document.getElementById('ragestorm-multiverse-nodes');
+        this.eggBubbleEl = document.getElementById('ragestorm-egg-bubble');
 
         this.treeRoomEl = document.getElementById('ragestorm-tree-room');
         this.treeBtn = document.getElementById('ragestorm-tree-btn');
@@ -150,6 +187,10 @@ export class RagestormController {
         this.leafTick = 0;
         this.leafSpans = [];
         this.scrambleTimer = null;
+        this.multiverseTimers = [];
+        this.multiverseRafId = null;
+        this.multiverseEntities = [];
+        this.multiverseLastTime = 0;
 
         if (!this.overlayEl) return;
         if (this.treeArtEl) {
@@ -180,11 +221,19 @@ export class RagestormController {
                     return;
                 }
 
+                if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                    e.preventDefault();
+                    this.audio?.playMenuHover?.();
+                    this.open();
+                    return;
+                }
+
                 if (this.mode === 'quote' && (e.key === 'Enter' || e.key === ' ')) {
                     e.preventDefault();
                     if (this.isTyping) {
                         this._finishTypingImmediate(this.quoteTextEl);
-                        if (this.quoteHintEl) this.quoteHintEl.classList.add('is-visible');
+                        this.secretHintEl?.classList.add('is-visible');
+                        this.quoteHintEl?.classList.add('is-visible');
                     } else {
                         this.close();
                     }
@@ -230,6 +279,13 @@ export class RagestormController {
             if (!this.isRebooting) this.close();
         });
 
+        this.rerollBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (this.isRebooting) return;
+            this.audio?.playMenuHover?.();
+            this.open();
+        });
+
         this.mobileTriggerBtn?.addEventListener('click', () => {
             if (!this.isRebooting && !this.isOpen) this.open();
         });
@@ -238,7 +294,8 @@ export class RagestormController {
             if (!this.isOpen || this.mode !== 'quote') return;
             if (this.isTyping) {
                 this._finishTypingImmediate(this.quoteTextEl);
-                if (this.quoteHintEl) this.quoteHintEl.classList.add('is-visible');
+                this.secretHintEl?.classList.add('is-visible');
+                this.quoteHintEl?.classList.add('is-visible');
             } else {
                 this.close();
             }
@@ -268,11 +325,19 @@ export class RagestormController {
             this.lastOutcome = forcedIndex;
             return forcedIndex;
         }
-        // Pick randomly among 0, 1, 2 (avoiding immediate repeat when possible)
-        const pool = [0, 1, 2].filter((idx) => idx !== this.lastOutcome);
-        const choice = pool[Math.floor(Math.random() * pool.length)];
-        this.lastOutcome = choice;
-        return choice;
+        // 1 in 4 chance (25%) to unlock the Secret Tree Room
+        if (Math.random() < TREE_CHANCE) {
+            this.lastOutcome = 2;
+            return 2;
+        }
+        // Otherwise alternate between Quote 0 and Quote 1
+        let quoteIdx;
+        if (this.lastOutcome === 0) quoteIdx = 1;
+        else if (this.lastOutcome === 1) quoteIdx = 0;
+        else quoteIdx = Math.random() < 0.5 ? 0 : 1;
+
+        this.lastOutcome = quoteIdx;
+        return quoteIdx;
     }
 
     _typeInto(el, text, onDone, speedMs = 42) {
@@ -371,6 +436,7 @@ export class RagestormController {
         if (this.isRebooting) return;
         this._clearTimers();
         this._stopTreeBgm();
+        this._stopMultiverse();
 
         const outcome = this._pickOutcome(forcedIndex);
         this.isOpen = true;
@@ -383,7 +449,8 @@ export class RagestormController {
         this.dialogBoxEl.hidden = true;
         this.choicesEl.hidden = true;
         if (this.eggArtEl) this.eggArtEl.hidden = true;
-        if (this.quoteHintEl) this.quoteHintEl.classList.remove('is-visible');
+        this.secretHintEl?.classList.remove('is-visible');
+        this.quoteHintEl?.classList.remove('is-visible');
         if (this.treePromptEl) this.treePromptEl.hidden = false;
         this.treeStep = 0;
 
@@ -392,6 +459,7 @@ export class RagestormController {
             this.quoteWrapEl.hidden = false;
             window.requestAnimationFrame(() => this.overlayEl?.classList.add('is-open'));
             this._typeInto(this.quoteTextEl, TEXT_OUTCOMES[outcome], () => {
+                this.secretHintEl?.classList.add('is-visible');
                 this.quoteHintEl?.classList.add('is-visible');
             }, 46);
         } else {
@@ -449,6 +517,187 @@ export class RagestormController {
         }
     }
 
+    _playMultiverseAudio() {
+        try {
+            if (!this.audio || this.audio.muted) return;
+            this.audio.ensureContext?.();
+            const ctx = this.audio.ctx;
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            // Shimmering ascending multiverse chord cascade (C5 -> E5 -> G5 -> B5 -> D6 -> G6 -> C7)
+            const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98, 2093.0];
+            notes.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+                const start = now + idx * 0.085;
+                osc.frequency.setValueAtTime(freq, start);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.015, start + 0.45);
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.linearRampToValueAtTime(0.07, start + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(start);
+                osc.stop(start + 0.58);
+            });
+        } catch (_) {
+            // Ignore audio errors
+        }
+    }
+
+    _startMultiverse() {
+        this._stopMultiverse();
+        if (!this.multiverseEl || !this.multiverseNodesEl) return;
+
+        this.multiverseEl.hidden = false;
+        this.overlayEl?.classList.add('is-multiverse-open');
+        void this.multiverseEl.offsetWidth;
+        this.multiverseEl.classList.add('is-active');
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        this.multiverseEntities = [];
+
+        // Spawn 46 ASCII multiverse entities + hyperspace speed streaks rushing left -> right
+        const totalEntities = 46;
+        for (let i = 0; i < totalEntities; i++) {
+            const isStreak = i % 3 === 0;
+            const tint = MULTIVERSE_TINTS[i % MULTIVERSE_TINTS.length];
+            const depth = 0.42 + Math.random() * 1.18; // parallax depth layer
+            const el = document.createElement('div');
+
+            if (isStreak) {
+                el.className = `rs-mv-streak rs-mv-node--${tint}`;
+                el.textContent = '═'.repeat(6 + Math.floor(Math.random() * 14));
+            } else {
+                const shape = MULTIVERSE_ASCII_SHAPES[i % MULTIVERSE_ASCII_SHAPES.length];
+                const universeNum = String(Math.floor(100 + Math.random() * 899));
+                el.className = `rs-mv-node rs-mv-node--${tint}`;
+
+                const label = document.createElement('span');
+                label.className = 'rs-mv-tag';
+                label.textContent = `U-${universeNum}`;
+
+                const pre = document.createElement('pre');
+                pre.className = 'rs-mv-art';
+                pre.textContent = shape.art;
+
+                el.appendChild(label);
+                el.appendChild(pre);
+            }
+
+            this.multiverseNodesEl.appendChild(el);
+
+            this.multiverseEntities.push({
+                el,
+                isStreak,
+                depth,
+                x: Math.random() * (vw + 360) - 180,
+                baseY: 0.06 + Math.random() * 0.88, // normalized 0..1 screen height
+                speed: (isStreak ? 760 : 390) * depth + Math.random() * 240,
+                phase: Math.random() * Math.PI * 2,
+                wobbleAmp: 6 + Math.random() * 18,
+                baseScale: (isStreak ? 0.9 : 0.62) + depth * 0.42,
+                spawnDelay: (i % 14) * 38
+            });
+        }
+
+        this.multiverseStartTime = performance.now();
+        this.multiverseLastTime = this.multiverseStartTime;
+        this.multiverseRafId = window.requestAnimationFrame(this._tickMultiverse);
+    }
+
+    _tickMultiverse = (now) => {
+        if (!this.isOpen || this.mode !== 'tree' || !this.multiverseEl?.classList.contains('is-active')) {
+            this.multiverseRafId = null;
+            return;
+        }
+
+        const dt = Math.min((now - this.multiverseLastTime) / 1000, 0.05);
+        this.multiverseLastTime = now;
+        const elapsed = now - this.multiverseStartTime;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const cx = vw * 0.5;
+        const cy = vh * 0.5;
+        // Ramp warp speed smoothly up over the first 650ms for an explosive opening rush!
+        const ramp = Math.min(1, elapsed / 650);
+        const speedMult = 0.45 + 0.95 * ramp;
+
+        for (let i = 0; i < this.multiverseEntities.length; i++) {
+            const ent = this.multiverseEntities[i];
+            if (elapsed < ent.spawnDelay) {
+                ent.el.style.opacity = '0';
+                continue;
+            }
+
+            // Rush rapidly left -> right across the viewport
+            ent.x += ent.speed * speedMult * dt;
+            if (ent.x > vw + 220) {
+                ent.x = -200 - Math.random() * 140;
+                ent.baseY = 0.06 + Math.random() * 0.88;
+            }
+
+            const rawY = ent.baseY * vh + Math.sin(elapsed * 0.0022 + ent.phase) * ent.wobbleAmp;
+
+            // Fisheye lens distortion centered on the viewport
+            const nx = (ent.x - cx) / Math.max(1, cx); // -1..1
+            const ny = (rawY - cy) / Math.max(1, cy);  // -1..1
+            const r2 = nx * nx + ny * ny;
+            const centerProximity = Math.exp(-r2 * 2.1); // peaks strongly at center (fisheye bulge!)
+
+            // Radial barrel curvature pushes outer bands outward in a fisheye arc
+            const barrelY = cy + (rawY - cy) * (1 + 0.34 * centerProximity);
+            const fisheyeScale = ent.baseScale * (0.72 + 1.28 * centerProximity);
+            const stretchX = ent.isStreak
+                ? fisheyeScale * (1.55 + 0.65 * centerProximity)
+                : fisheyeScale * (1.06 + 0.22 * (1 - centerProximity));
+            const stretchY = fisheyeScale;
+
+            // Perspective wrap-around curvature (curved glass lens angle left -> center -> right)
+            const rotY = nx * 46;
+            const rotZ = nx * ny * 18;
+
+            // Smooth fade-in at spawn and edges, blazing vivid through the fisheye center
+            const entryFade = Math.min(1, (elapsed - ent.spawnDelay) / 260);
+            const edgeFade = Math.max(0.18, 1 - Math.abs(nx) * 0.65);
+            const opacity = entryFade * edgeFade * (ent.isStreak ? 0.58 : 0.88);
+
+            ent.el.style.opacity = opacity.toFixed(3);
+            ent.el.style.transform =
+                `translate3d(${ent.x.toFixed(1)}px, ${barrelY.toFixed(1)}px, 0) ` +
+                `translate(-50%, -50%) perspective(680px) ` +
+                `rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) ` +
+                `scale3d(${stretchX.toFixed(3)}, ${stretchY.toFixed(3)}, 1)`;
+        }
+
+        this.multiverseRafId = window.requestAnimationFrame(this._tickMultiverse);
+    };
+
+    _stopMultiverse() {
+        this.multiverseTimers.forEach((id) => window.clearTimeout(id));
+        this.multiverseTimers = [];
+        if (this.multiverseRafId) {
+            window.cancelAnimationFrame(this.multiverseRafId);
+            this.multiverseRafId = null;
+        }
+        this.multiverseEntities = [];
+        this.overlayEl?.classList.remove('is-multiverse-open', 'is-egg-shake');
+        if (this.eggBubbleEl) {
+            this.eggBubbleEl.classList.remove('is-bursting');
+            this.eggBubbleEl.hidden = true;
+        }
+        if (this.multiverseEl) {
+            this.multiverseEl.classList.remove('is-active');
+            this.multiverseEl.hidden = true;
+        }
+        if (this.multiverseNodesEl) {
+            this.multiverseNodesEl.innerHTML = '';
+        }
+    }
+
     _chooseYes() {
         if (this.isRebooting) return;
         this.treeStep = 3;
@@ -456,6 +705,9 @@ export class RagestormController {
         if (this.dialogNextEl) this.dialogNextEl.hidden = true;
         if (this.eggArtEl) this.eggArtEl.hidden = false;
         this.audio?.playReadyFanfare?.();
+        this._playMultiverseAudio();
+        this._triggerEggImpact();
+        this._startMultiverse();
 
         this._typeInto(this.dialogTextEl, '* You received an Egg.', () => {
             if (this.dialogNextEl) {
@@ -463,6 +715,32 @@ export class RagestormController {
                 this.dialogNextEl.hidden = false;
             }
         }, 44);
+    }
+
+    _triggerEggImpact() {
+        if (this.overlayEl) {
+            this.overlayEl.classList.remove('is-egg-shake');
+            void this.overlayEl.offsetWidth;
+            this.overlayEl.classList.add('is-egg-shake');
+            const shakeTid = window.setTimeout(() => {
+                this.overlayEl?.classList.remove('is-egg-shake');
+            }, 800);
+            this.multiverseTimers.push(shakeTid);
+        }
+
+        if (this.eggBubbleEl) {
+            this.eggBubbleEl.hidden = false;
+            this.eggBubbleEl.classList.remove('is-bursting');
+            void this.eggBubbleEl.offsetWidth;
+            this.eggBubbleEl.classList.add('is-bursting');
+            const bubbleTid = window.setTimeout(() => {
+                if (this.eggBubbleEl) {
+                    this.eggBubbleEl.classList.remove('is-bursting');
+                    this.eggBubbleEl.hidden = true;
+                }
+            }, 1240);
+            this.multiverseTimers.push(bubbleTid);
+        }
     }
 
     _playGlitchAudio() {
@@ -513,6 +791,7 @@ export class RagestormController {
         this._stopLeafBreeze();
         this.choicesEl.hidden = true;
         if (this.closeBtn) this.closeBtn.hidden = true;
+        if (this.rerollBtn) this.rerollBtn.hidden = true;
         if (this.dialogNextEl) this.dialogNextEl.hidden = true;
         this._playGlitchAudio();
 
@@ -565,6 +844,7 @@ export class RagestormController {
         this._clearTimers();
         this._stopTreeBgm();
         this._stopLeafBreeze();
+        this._stopMultiverse();
         this.isOpen = false;
         this.mode = null;
         this.treeStep = 0;

@@ -2713,7 +2713,42 @@ body.hero-entered .hero-cta-row {
     position: fixed;
     top: 1.25rem;
     right: 1.35rem;
-    z-index: 5;
+    z-index: 6;
+}
+
+.ragestorm-reroll-btn {
+    position: fixed;
+    left: 50%;
+    bottom: 2.25rem;
+    transform: translateX(-50%);
+    z-index: 6;
+}
+
+.ragestorm-reroll-btn:active {
+    transform: translateX(-50%) scale(0.97);
+}
+
+.ragestorm-reroll-icon {
+    display: inline-block;
+    font-size: 0.85rem;
+    line-height: 1;
+    transition: transform 240ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .ragestorm-reroll-btn:hover {
+        border-color: rgba(255, 176, 0, 0.45);
+        color: var(--amber);
+    }
+
+    .ragestorm-reroll-btn:hover .ragestorm-reroll-icon {
+        transform: rotate(-180deg);
+    }
+}
+
+.ragestorm-reroll-btn[hidden],
+.ragestorm-close-btn[hidden] {
+    display: none;
 }
 
 .ragestorm-quote-wrap {
@@ -2746,27 +2781,372 @@ body.hero-entered .hero-cta-row {
     animation: caret-blink 900ms steps(2, start) infinite;
 }
 
+.ragestorm-secret-hint {
+    margin: 1.35rem 0 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: rgba(214, 56, 75, 0.92);
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 380ms ease 180ms, transform 380ms var(--ease-out) 180ms;
+}
+
+.ragestorm-secret-hint.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.rs-secret-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d6384b;
+    box-shadow: 0 0 10px rgba(214, 56, 75, 0.85);
+    flex-shrink: 0;
+    animation: rs-dot-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes rs-dot-pulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.85); }
+    50%      { opacity: 1; transform: scale(1.15); }
+}
+
 .ragestorm-quote-hint {
     display: block;
-    margin-top: 1.75rem;
+    margin-top: 1.35rem;
     font-family: var(--font-mono);
     font-size: 0.72rem;
     color: var(--ink-muted);
     opacity: 0;
-    transition: opacity 240ms ease;
+    transition: opacity 280ms ease 360ms;
 }
 
 .ragestorm-quote-hint.is-visible {
-    opacity: 0.85;
+    opacity: 0.82;
 }
 
 /* Secret Tree Room */
 .ragestorm-tree-room {
+    position: relative;
+    z-index: 4;
     width: min(100%, 640px);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1.65rem;
+}
+
+/* Multiverse Rift & Multiplying ASCII Layer (Egg Reward) */
+.ragestorm-multiverse {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 320ms ease;
+}
+
+.ragestorm-multiverse.is-active {
+    opacity: 1;
+}
+
+.ragestorm-multiverse[hidden] {
+    display: none;
+}
+
+.rs-rift-core {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: min(92vw, 760px);
+    height: min(92vw, 760px);
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(255, 224, 140, 0.34) 0%,
+        rgba(214, 56, 75, 0.24) 24%,
+        rgba(156, 37, 125, 0.18) 48%,
+        rgba(56, 246, 255, 0.08) 68%,
+        transparent 80%
+    );
+    transform: translate(-50%, -50%) scale(0.12);
+    opacity: 0;
+}
+
+.ragestorm-multiverse.is-active .rs-rift-core {
+    animation: rs-rift-bloom 1.2s var(--ease-out) forwards, rs-rift-breathe 5s ease-in-out 1.2s infinite;
+}
+
+.rs-rift-ring {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: min(76vw, 560px);
+    height: min(76vw, 560px);
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 176, 0, 0.45);
+    box-shadow: 0 0 28px rgba(255, 176, 0, 0.3), inset 0 0 28px rgba(214, 56, 75, 0.22);
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 0;
+}
+
+.ragestorm-multiverse.is-active .rs-rift-ring--1 {
+    animation: rs-ring-expand 2.6s var(--ease-out) 0s infinite;
+}
+
+.ragestorm-multiverse.is-active .rs-rift-ring--2 {
+    border-color: rgba(214, 56, 75, 0.52);
+    animation: rs-ring-expand 2.6s var(--ease-out) 0.85s infinite;
+}
+
+.ragestorm-multiverse.is-active .rs-rift-ring--3 {
+    border-color: rgba(56, 246, 255, 0.42);
+    animation: rs-ring-expand 2.6s var(--ease-out) 1.7s infinite;
+}
+
+.rs-multiverse-nodes {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.rs-mv-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.16rem;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.rs-mv-streak {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+/* Wide-angle Fisheye Lens Vignette + Chromatic Rim */
+.rs-fisheye-lens {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at 50% 50%,
+            rgba(255, 210, 110, 0.12) 0%,
+            rgba(214, 56, 75, 0.06) 30%,
+            rgba(0, 0, 0, 0.25) 58%,
+            rgba(0, 0, 0, 0.86) 86%,
+            #000000 100%
+        );
+    box-shadow:
+        inset 0 0 110px rgba(0, 0, 0, 0.92),
+        inset 0 0 38px rgba(56, 246, 255, 0.14);
+}
+
+.rs-mv-tag {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+    opacity: 0.72;
+}
+
+.rs-mv-art {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: clamp(0.5rem, 1.05vw, 0.72rem);
+    line-height: 0.96;
+    white-space: pre;
+}
+
+.rs-mv-node--amber   { color: #ffb000; text-shadow: 0 0 12px rgba(255, 176, 0, 0.55); }
+.rs-mv-node--crimson { color: #e24358; text-shadow: 0 0 12px rgba(214, 56, 75, 0.55); }
+.rs-mv-node--cyan    { color: #38f6ff; text-shadow: 0 0 12px rgba(56, 246, 255, 0.5); }
+.rs-mv-node--magenta { color: #d946ef; text-shadow: 0 0 12px rgba(217, 70, 239, 0.5); }
+.rs-mv-node--ivory   { color: #f2ede2; text-shadow: 0 0 12px rgba(242, 237, 226, 0.45); }
+
+.ragestorm-overlay.is-multiverse-open .ragestorm-tree-room {
+    will-change: transform;
+    animation: rs-main-serene-bob 6.6s ease-in-out infinite;
+}
+
+.ragestorm-overlay.is-multiverse-open .ragestorm-tree-btn {
+    animation: rs-tree-serene-float 8.2s ease-in-out infinite;
+}
+
+.ragestorm-overlay.is-multiverse-open .ragestorm-dialogue {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 2px #000000, 0 0 36px rgba(255, 176, 0, 0.35);
+}
+
+.ragestorm-overlay.is-multiverse-open .ragestorm-egg-art {
+    color: var(--amber);
+    text-shadow: 0 0 14px rgba(255, 176, 0, 0.85);
+}
+
+/* Gentle Egg Reception Screen Shake + Expanding/Shrinking Radiant Bubble */
+.ragestorm-overlay.is-egg-shake {
+    animation: rs-egg-gentle-shake 760ms ease-out;
+}
+
+.rs-egg-bubble {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 15;
+    width: 120vmax;
+    height: 120vmax;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(
+        circle,
+        rgba(255, 248, 224, 0.96) 0%,
+        rgba(255, 186, 46, 0.88) 38%,
+        rgba(214, 56, 75, 0.72) 68%,
+        rgba(156, 37, 125, 0.45) 88%,
+        transparent 100%
+    );
+    box-shadow: 0 0 80px rgba(255, 176, 0, 0.65);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.05);
+    will-change: transform, opacity;
+}
+
+.rs-egg-bubble[hidden] {
+    display: none;
+}
+
+.rs-egg-bubble.is-bursting {
+    animation: rs-egg-bubble-burst 1180ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+@keyframes rs-egg-gentle-shake {
+    0%   { transform: translate3d(0, 0, 0); }
+    12%  { transform: translate3d(-4.5px, 2.5px, 0); }
+    24%  { transform: translate3d(4px, -3px, 0); }
+    36%  { transform: translate3d(-3.5px, -2px, 0); }
+    50%  { transform: translate3d(3px, 2px, 0); }
+    64%  { transform: translate3d(-2px, 1.5px, 0); }
+    78%  { transform: translate3d(1.5px, -1px, 0); }
+    90%  { transform: translate3d(-0.8px, 0.5px, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rs-egg-bubble-burst {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.05);
+    }
+    34% {
+        opacity: 0.96;
+        transform: translate(-50%, -50%) scale(1.62);
+    }
+    52% {
+        opacity: 0.88;
+        transform: translate(-50%, -50%) scale(1.42);
+    }
+    86% {
+        opacity: 0.38;
+        transform: translate(-50%, -50%) scale(0.18);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0);
+    }
+}
+
+@keyframes rs-main-serene-bob {
+    0%, 100% {
+        transform: translate3d(0, -8px, 0) scale(1.012);
+    }
+    33% {
+        transform: translate3d(5px, 6px, 0) scale(0.994);
+    }
+    66% {
+        transform: translate3d(-5px, 4px, 0) scale(1.006);
+    }
+}
+
+@keyframes rs-tree-serene-float {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(0, -7px, 0) rotate(0.7deg);
+    }
+}
+
+@keyframes rs-rift-bloom {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.12); }
+    65%  { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+    100% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+@keyframes rs-rift-breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.96) rotate(0deg); }
+    50%      { transform: translate(-50%, -50%) scale(1.22) rotate(14deg); }
+}
+
+@keyframes rs-ring-expand {
+    0%   { opacity: 0.78; transform: translate(-50%, -50%) scale(0.12); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); }
+}
+
+@keyframes rs-mv-pop {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.25) rotate(var(--mv-rot, 0deg));
+    }
+    100% {
+        opacity: 0.78;
+        transform: translate(-50%, -50%) scale(var(--mv-scale, 1)) rotate(var(--mv-rot, 0deg));
+    }
+}
+
+@keyframes rs-mv-orbit {
+    0%, 100% {
+        opacity: 0.78;
+        transform:
+            translate(-50%, -50%)
+            scale(var(--mv-scale, 1))
+            rotate(var(--mv-rot, 0deg));
+    }
+    25% {
+        opacity: 0.94;
+        transform:
+            translate(calc(-50% + var(--mv-dx, 24px)), calc(-50% + var(--mv-dy, -20px)))
+            scale(var(--mv-scale-max, 1.24))
+            rotate(calc(var(--mv-rot, 0deg) + var(--mv-rot-shift, 7deg)));
+    }
+    55% {
+        opacity: 0.56;
+        transform:
+            translate(calc(-50% + var(--mv-dx2, -20px)), calc(-50% + var(--mv-dy2, 22px)))
+            scale(var(--mv-scale-min, 0.76))
+            rotate(calc(var(--mv-rot, 0deg) - var(--mv-rot-shift, 6deg)));
+    }
+    80% {
+        opacity: 0.88;
+        transform:
+            translate(calc(-50% - var(--mv-dx, 24px) * 0.45), calc(-50% + var(--mv-dy, -20px) * 0.55))
+            scale(var(--mv-scale-max, 1.18))
+            rotate(calc(var(--mv-rot, 0deg) + var(--mv-rot-shift, 5deg) * 0.5));
+    }
 }
 
 .ragestorm-tree-room[hidden] {

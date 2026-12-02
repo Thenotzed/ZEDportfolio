@@ -23,8 +23,8 @@
 
     <!-- Stylesheets & Module Orchestrator -->
     <link rel="stylesheet" href="css/arcade.css?v=6">
-    <link rel="stylesheet" href="css/retro-portfolio.css?v=26">
-    <script type="module" src="js/arcade.js?v=36"></script>
+    <link rel="stylesheet" href="css/retro-portfolio.css?v=32">
+    <script type="module" src="js/arcade.js?v=41"></script>
 </head>
 <body class="arcade-locked crt-fx-high">
 
@@ -714,15 +714,36 @@
 
         <!-- Secret "ragestorm" Easter Egg Overlay -->
         <div id="ragestorm-overlay" class="ragestorm-overlay" hidden role="dialog" aria-modal="true" aria-label="Secret Encounter">
+            <!-- Multiverse Rift & Multiplying ASCII Layer (triggered when receiving the Egg) -->
+            <div id="ragestorm-multiverse" class="ragestorm-multiverse" hidden aria-hidden="true">
+                <div class="rs-rift-core"></div>
+                <div class="rs-rift-ring rs-rift-ring--1"></div>
+                <div class="rs-rift-ring rs-rift-ring--2"></div>
+                <div class="rs-rift-ring rs-rift-ring--3"></div>
+                <div id="ragestorm-multiverse-nodes" class="rs-multiverse-nodes"></div>
+                <div class="rs-fisheye-lens"></div>
+            </div>
+            <!-- Expanding/Shrinking Egg Bubble Flash Overlay -->
+            <div id="ragestorm-egg-bubble" class="rs-egg-bubble" hidden aria-hidden="true"></div>
+
             <button id="ragestorm-close" type="button" class="hud-chip-btn ragestorm-close-btn">
                 <span>ESC</span>
                 <span aria-hidden="true">×</span>
+            </button>
+
+            <button id="ragestorm-reroll" type="button" class="hud-chip-btn ragestorm-reroll-btn" aria-label="Try again (R)" title="Try again (R)">
+                <span class="ragestorm-reroll-icon" aria-hidden="true">↻</span>
+                <span>Again</span>
             </button>
 
             <!-- Outcomes 1 & 2: Typewriter Quote Overlay -->
             <div id="ragestorm-quote-wrap" class="ragestorm-quote-wrap" hidden>
                 <p class="ragestorm-quote-line">
                     <span id="ragestorm-quote-text"></span><span class="ragestorm-caret" aria-hidden="true"></span>
+                </p>
+                <p id="ragestorm-secret-hint" class="ragestorm-secret-hint">
+                    <span class="rs-secret-dot" aria-hidden="true"></span>
+                    <span>A secret still waits behind a tree. Come back again.</span>
                 </p>
                 <span id="ragestorm-quote-hint" class="ragestorm-quote-hint">Click or press ESC to continue</span>
             </div>

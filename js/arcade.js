@@ -4,7 +4,7 @@ import { StageController } from './stages.js?v=20';
 import { MailBeamController } from './mailbeam.js?v=6';
 import { ExperienceGalleryController } from './gallery.js?v=2';
 import { AsciiEyeController } from './asciieye.js?v=6';
-import { RagestormController } from './ragestorm.js?v=6';
+import { RagestormController } from './ragestorm.js?v=11';
 
 /* ======================================================================
    Procedural Retro 8-Bit Web Audio Engine (Zero External Assets)
