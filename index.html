@@ -7,64 +7,36 @@
 
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Fonts: Editorial Sans, Engineering Mono & 8-Bit Stage Accents -->
+    <!-- Fonts: Editorial Sans & Engineering Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-
-    <!-- Three.js ES Module Import Map -->
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
-        }
-    }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Stylesheets & Module Orchestrator -->
-    <link rel="stylesheet" href="css/arcade.css?v=6">
-    <link rel="stylesheet" href="css/retro-portfolio.css?v=32">
-    <script type="module" src="js/arcade.js?v=41"></script>
+    <link rel="stylesheet" href="css/arcade.css?v=8">
+    <link rel="stylesheet" href="css/retro-portfolio.css?v=34">
+    <script type="module" src="js/arcade.js?v=44"></script>
 </head>
 <body class="arcade-locked crt-fx-high">
 
     <!-- ================================================================== -->
-    <!-- Pitch-Black 3D Arcade Cabinet Opening Stage                        -->
+    <!-- Optical Sony PVM Cathode-Ray Startup Sequence                      -->
     <!-- ================================================================== -->
-    <div id="arcade-landing" role="dialog" aria-modal="true" aria-label="Interactive 3D Arcade Portfolio Entrance">
-        <canvas id="arcade-3d-canvas" aria-label="3D Illuminated Arcade Cabinet"></canvas>
-
-        <!-- Minimal Top-Right Utility HUD -->
-        <div class="arcade-hud">
-            <button id="sfx-toggle-btn" type="button" class="hud-pill" aria-pressed="true" title="Toggle 8-Bit Sound Effects">
-                <span class="sfx-dot" aria-hidden="true"></span>
-                <span id="sfx-toggle-label">SFX ON</span>
-            </button>
-            <button id="skip-intro-btn" type="button" class="hud-pill" title="Skip Intro (Esc)">
-                <span>SKIP</span>
-                <i class="fas fa-arrow-right" aria-hidden="true"></i>
-            </button>
+    <div id="arcade-landing" class="pvm-intro" role="dialog" aria-modal="true" aria-label="PVM Monitor Warmup Intro">
+        <div class="pvm-shutter pvm-shutter--top" aria-hidden="true"></div>
+        <div class="pvm-shutter pvm-shutter--bottom" aria-hidden="true"></div>
+        <div class="pvm-beam" aria-hidden="true"></div>
+        <div class="pvm-bloom" aria-hidden="true"></div>
+        <div class="pvm-tally" aria-hidden="true">
+            <span class="pvm-led"></span>
+            <span>PVM-14M</span>
         </div>
-
-        <!-- Bottom-Center Tactile Coin Prompt -->
-        <div class="arcade-bottom-cta">
-            <button id="insert-coin-btn" type="button">
-                <i class="fas fa-coins" aria-hidden="true"></i>
-                <span id="insert-coin-label">INSERT COIN</span>
-            </button>
-            <div class="arcade-cta-hint">
-                Click the 3D cabinet or press <kbd>ENTER</kbd> to power on CRT
-            </div>
+        <div class="pvm-osd" aria-hidden="true">
+            <span class="pvm-osd-dot"></span>
+            <span>INPUT A · RGBS 60Hz</span>
         </div>
-
-        <!-- Graceful WebGL Fallback Notice -->
-        <div id="webgl-fallback-notice" class="webgl-fallback-notice" hidden>
-            3D WebGL unavailable — press <strong>INSERT COIN</strong> or <strong>SKIP</strong> to enter portfolio.
-        </div>
+        <button id="skip-intro-btn" type="button" class="pvm-skip" title="Skip Intro (Esc)">Skip [Esc]</button>
     </div>
-
-    <!-- Brief CRT Phosphor Flash Veil During Camera Entry -->
-    <div id="crt-exit-veil" aria-hidden="true"></div>
 
     <!-- ================================================================== -->
     <!-- Main 8-Bit Hardware OS Portfolio                                   -->
@@ -73,32 +45,44 @@
         <canvas id="retro-shader-bg" aria-hidden="true"></canvas>
         <div class="crt-scanline-overlay" aria-hidden="true"></div>
 
-        <!-- Minimal Top Navigation -->
-        <nav class="hud-nav" aria-label="Primary Navigation">
-            <div class="hud-nav-inner">
-                <a href="#about" class="hud-brand">
-                    
-                    <span class="hud-brand-name">Josef Duran</span>
-                </a>
+        <!-- Editorial Broadsheet Masthead -->
+        <div class="masthead-progress" id="masthead-progress" aria-hidden="true"></div>
+        <header class="masthead">
+            <div class="masthead-inner">
+                <div class="masthead-row">
+                    <a href="#about" class="masthead-brand">
+                        <span class="masthead-brand-name">Josef Duran</span>
+                        <span class="masthead-edition">/ Portfolio ’26</span>
+                    </a>
 
-                <div class="hud-links">
-                    <a href="#projects" class="hud-nav-link">Work</a>
-                    <a href="#skills" class="hud-nav-link">Skills</a>
-                    <a href="#trophies" class="hud-nav-link hud-link-hide-xs">Background</a>
-                    <a href="#contact" class="hud-nav-link">Contact</a>
+                    <nav class="masthead-nav" aria-label="Primary Navigation">
+                        <a href="#projects" class="masthead-link"><span class="masthead-link-num">01</span>Work</a>
+                        <a href="#skills" class="masthead-link"><span class="masthead-link-num">02</span>Skills</a>
+                        <a href="#trophies" class="masthead-link"><span class="masthead-link-num">03</span>Background</a>
+                        <a href="#contact" class="masthead-link"><span class="masthead-link-num">04</span>Contact</a>
+                    </nav>
                 </div>
 
-                <div class="hud-actions">
-                    <button id="crt-fx-btn" type="button" class="hud-chip-btn" title="Cycle Ambient Shader &amp; Scanlines">
-                        <span id="crt-fx-label">CRT: HIGH</span>
-                    </button>
-                    <button id="replay-intro-btn" type="button" class="hud-chip-btn hud-chip-btn--amber" title="Replay 3D Arcade Cabinet Intro">
-                        <span class="hud-chip-label-hide-xs">3D Intro</span>
-                        <span class="hud-chip-icon-xs" aria-hidden="true">↺</span>
-                    </button>
+                <div class="masthead-sub">
+                    <span class="masthead-meta">
+                        <span>San Fernando, Pampanga</span>
+                        <span class="masthead-sep" aria-hidden="true">·</span>
+                        <span>B.S. CS ’27</span>
+                    </span>
+
+                    <div class="masthead-utils">
+                        <button id="crt-fx-btn" type="button" class="masthead-util" title="Cycle Ambient Shader &amp; Scanlines">
+                            <span>CRT</span>
+                            <span id="crt-fx-label" class="masthead-util-val">High</span>
+                        </button>
+                        <span class="masthead-sep" aria-hidden="true">/</span>
+                        <button id="replay-intro-btn" type="button" class="masthead-util masthead-util--amber" title="Replay PVM Startup Intro">
+                            <span class="masthead-util-val">Replay Intro ↺</span>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </nav>
+        </header>
 
         <main class="retro-shell">
 
@@ -364,9 +348,21 @@
                                 </p>
                                 <div class="record-actions">
                                     <button type="button" class="record-link" data-gallery-id="hackathon" data-gallery-index="0">
-                                        <span>View Gallery (3)</span>
+                                        <span>View Awarding Photo</span>
                                         <span class="record-link-arrow" aria-hidden="true">→</span>
                                     </button>
+                                    <button type="button" class="record-link" data-gallery-id="hackathon" data-gallery-index="1">
+                                        <span>View Certificate</span>
+                                        <span class="record-link-arrow" aria-hidden="true">→</span>
+                                    </button>
+                                    <button type="button" class="record-link" data-gallery-id="hackathon" data-gallery-index="2">
+                                        <span>View Gallery (5)</span>
+                                        <span class="record-link-arrow" aria-hidden="true">→</span>
+                                    </button>
+                                    <a href="assets/certificates/42.pdf" target="_blank" rel="noopener noreferrer" class="record-link">
+                                        <span>Open PDF</span>
+                                        <span class="record-link-arrow" aria-hidden="true">↗</span>
+                                    </a>
                                 </div>
                             </div>
                         </article>

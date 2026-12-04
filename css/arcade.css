@@ -1,265 +1,258 @@
 /* ==========================================================================
-   Pitch-Black 3D Arcade Cabinet Opening Stage
+   Optical Sony PVM Cathode-Ray Startup Sequence
    ========================================================================== */
-
-:root {
-    --font-pixel: 'Press Start 2P', monospace;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-}
 
 body.arcade-locked {
     overflow: hidden;
     height: 100dvh;
-    background: #000000;
 }
 
-/* Main Portfolio Reveal Transition */
+/* Main Portfolio Settle Transition as PVM Shutters Deflect Open */
 #portfolio-root {
     position: relative;
-    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-                filter 0.65s ease;
-    transform-origin: center center;
+    opacity: 1;
+    transform: scale(1);
+    transform-origin: center top;
+    transition:
+        opacity 320ms ease-out,
+        transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.arcade-locked #portfolio-root {
-    opacity: 0;
-    transform: scale(0.94);
-    filter: brightness(1.3);
+    opacity: 0.92;
+    transform: scale(0.988);
     pointer-events: none;
     user-select: none;
 }
 
-body.arcade-revealing #portfolio-root {
-    opacity: 1;
-    transform: scale(1);
-    filter: brightness(1);
+.pvm-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
     pointer-events: auto;
-    user-select: auto;
-}
-
-/* Brief CRT Phosphor Flash Veil when crossing through the 3D screen */
-#crt-exit-veil {
-    position: fixed;
-    inset: 0;
-    z-index: 95;
-    pointer-events: none;
-    opacity: 0;
-    background:
-        repeating-linear-gradient(
-            0deg,
-            rgba(56, 246, 255, 0.14) 0px,
-            rgba(56, 246, 255, 0.14) 1px,
-            transparent 1px,
-            transparent 3px
-        ),
-        radial-gradient(circle at center, rgba(255, 255, 255, 0.25), rgba(56, 246, 255, 0.1) 55%, transparent 80%);
-    transition: opacity 0.65s ease-out;
-}
-
-#crt-exit-veil.is-active {
-    opacity: 1;
-}
-
-/* ==========================================================================
-   Full-Viewport Pure Black #000000 WebGL Container
-   ========================================================================== */
-
-#arcade-landing {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: #000000;
     overflow: hidden;
-    transition: opacity 0.68s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-#arcade-landing.is-hidden {
+.pvm-intro.is-done {
+    pointer-events: none;
+}
+
+.pvm-intro.is-hidden {
     display: none;
 }
 
-#arcade-landing.is-fading-out {
-    opacity: 0;
-    pointer-events: none;
+/* Two matte-black cathode shutters that deflect vertically from center */
+.pvm-shutter {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50.5%;
+    background: #030407;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    transition: transform 520ms cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-#arcade-3d-canvas {
+.pvm-shutter--top {
+    top: 0;
+    border-bottom: 1px solid rgba(255, 240, 210, 0.14);
+}
+
+.pvm-shutter--bottom {
+    bottom: 0;
+    border-top: 1px solid rgba(255, 240, 210, 0.14);
+}
+
+.pvm-intro.is-opening .pvm-shutter--top {
+    transform: translate3d(0, -101%, 0);
+}
+
+.pvm-intro.is-opening .pvm-shutter--bottom {
+    transform: translate3d(0, 101%, 0);
+}
+
+/* Horizontal phosphor beam snap before vertical deflection */
+.pvm-beam {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    margin-top: -1px;
+    background: linear-gradient(
+        90deg,
+        rgba(242, 237, 226, 0) 0%,
+        rgba(242, 237, 226, 0.85) 14%,
+        #ffffff 50%,
+        rgba(242, 237, 226, 0.85) 86%,
+        rgba(242, 237, 226, 0) 100%
+    );
+    box-shadow:
+        0 0 14px rgba(255, 248, 230, 0.9),
+        0 0 36px rgba(255, 176, 0, 0.35);
+    transform-origin: center center;
+    transform: scaleX(0.008) scaleY(1);
+    opacity: 0;
+    will-change: transform, opacity;
+    transition:
+        transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+        opacity 180ms ease-out;
+}
+
+.pvm-intro.is-spot .pvm-beam {
+    opacity: 1;
+    transform: scaleX(0.015) scaleY(3.2);
+}
+
+.pvm-intro.is-line .pvm-beam {
+    opacity: 1;
+    transform: scaleX(1) scaleY(1);
+}
+
+.pvm-intro.is-opening .pvm-beam {
+    opacity: 0;
+    transform: scaleX(1.02) scaleY(0.4);
+    transition: opacity 220ms ease-out, transform 240ms ease-out;
+}
+
+/* Brief warm phosphor bloom settling over the newly revealed page */
+.pvm-bloom {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: pointer;
+    background: radial-gradient(
+        ellipse 78% 60% at 50% 48%,
+        rgba(255, 244, 222, 0.16) 0%,
+        rgba(255, 176, 0, 0.05) 45%,
+        transparent 80%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 540ms ease-out;
 }
 
-/* Top-Right Minimal Pixel HUD Pills */
-.arcade-hud {
-    position: fixed;
-    top: clamp(0.75rem, 2.2vw, 1.35rem);
-    right: clamp(0.75rem, 2.5vw, 1.5rem);
-    z-index: 120;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    transition: opacity 0.35s ease;
+.pvm-intro.is-opening .pvm-bloom {
+    opacity: 1;
 }
 
-#arcade-landing.state-running .arcade-hud {
-    opacity: 0.45;
+.pvm-intro.is-settled .pvm-bloom {
+    opacity: 0;
 }
 
-.hud-pill {
+/* Subtle Sony PVM hardware tally LED (bottom-right) */
+.pvm-tally {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.5rem 0.8rem;
-    border-radius: 0;
-    border: 2px solid #2b3245;
-    background: rgba(6, 6, 10, 0.86);
-    color: #f3ebd8;
-    font-family: var(--font-pixel);
-    font-size: 0.55rem;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    box-shadow: 3px 3px 0 #000000;
-    transition: border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    color: rgba(242, 237, 226, 0.38);
+    text-transform: uppercase;
+    transition: opacity 260ms ease-out;
 }
 
-.hud-pill:hover,
-.hud-pill:focus-visible {
-    border-color: #38f6ff;
-    color: #38f6ff;
-    outline: none;
-}
-
-.hud-pill:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 #000000;
-}
-
-.hud-pill .sfx-dot {
+.pvm-led {
     width: 6px;
     height: 6px;
-    background: #38f6ff;
-    box-shadow: 0 0 8px #38f6ff;
+    border-radius: 50%;
+    background: #4b3410;
+    transition: background-color 140ms ease-out, box-shadow 180ms ease-out;
 }
 
-.hud-pill.is-muted .sfx-dot {
-    background: #52596e;
-    box-shadow: none;
+.pvm-intro.is-spot .pvm-led,
+.pvm-intro.is-line .pvm-led,
+.pvm-intro.is-opening .pvm-led {
+    background: var(--amber);
+    box-shadow: 0 0 10px rgba(255, 176, 0, 0.75);
 }
 
-/* Bottom-Center Retro INSERT COIN Prompt Overlay */
-.arcade-bottom-cta {
-    position: fixed;
-    left: 50%;
-    bottom: clamp(1rem, 3.6vh, 2.2rem);
-    transform: translateX(-50%);
-    z-index: 120;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.55rem;
-    width: min(92vw, 420px);
-    pointer-events: none;
-    transition: opacity 0.4s ease, transform 0.4s ease;
-}
-
-#arcade-landing.state-running .arcade-bottom-cta {
+.pvm-intro.is-opening .pvm-tally {
     opacity: 0;
-    transform: translateX(-50%) translateY(14px);
 }
 
-#insert-coin-btn {
-    pointer-events: auto;
+/* Authentic broadcast PVM input OSD stamp — crisp mono, top-left, fades gently */
+.pvm-osd {
+    position: fixed;
+    top: 18px;
+    left: 22px;
+    z-index: 205;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.7rem;
-    padding: 0.9rem 1.65rem;
-    border-radius: 0;
-    border: 2px solid #ffe49c;
-    background: #ffb000;
-    color: #06060a;
-    font-family: var(--font-pixel);
-    font-size: clamp(0.65rem, 1.8vw, 0.82rem);
-    letter-spacing: 0.08em;
-    cursor: pointer;
-    box-shadow:
-        0 4px 0 #995800,
-        0 0 24px rgba(255, 176, 0, 0.42);
-    animation: insert-coin-pulse 1.8s steps(2, start) infinite;
-    transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
-}
-
-#insert-coin-btn:hover:not(:disabled),
-#insert-coin-btn:focus-visible:not(:disabled) {
-    background: #ffd15c;
-    box-shadow:
-        0 4px 0 #995800,
-        0 0 32px rgba(255, 176, 0, 0.72);
-    outline: none;
-}
-
-#insert-coin-btn:active:not(:disabled) {
-    transform: translateY(3px);
-    box-shadow:
-        0 1px 0 #995800,
-        0 0 18px rgba(255, 176, 0, 0.5);
-}
-
-#insert-coin-btn:disabled {
-    cursor: default;
-    opacity: 0.85;
-    animation: none;
-}
-
-@keyframes insert-coin-pulse {
-    0%, 100% { filter: brightness(1); }
-    50% { filter: brightness(1.16); }
-}
-
-.arcade-cta-hint {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.05em;
-    color: #9ca3b8;
-    text-align: center;
-    text-shadow: 0 1px 4px #000000;
-}
-
-.arcade-cta-hint kbd {
-    display: inline-block;
-    padding: 0.08rem 0.35rem;
-    border: 1px solid #3c455e;
-    background: #0d0f17;
-    color: #38f6ff;
+    gap: 0.55rem;
     font-family: var(--font-mono);
     font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: rgba(242, 237, 226, 0.68);
+    opacity: 0;
+    transform: translateY(-2px);
+    pointer-events: none;
+    transition: opacity 200ms ease-out, transform 200ms var(--ease-out);
 }
 
-.webgl-fallback-notice {
+.pvm-osd-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+}
+
+.pvm-intro.is-opening .pvm-osd {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.pvm-intro.is-done .pvm-osd {
+    opacity: 0;
+    transition: opacity 380ms ease-out;
+}
+
+/* Quiet Skip control — zero neon box */
+.pvm-skip {
     position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    padding: 1.25rem 1.5rem;
-    border: 2px solid #ffb000;
-    background: #0d0f17;
-    color: #f3ebd8;
+    top: 18px;
+    right: 22px;
+    z-index: 210;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0.25rem 0.35rem;
     font-family: var(--font-mono);
-    font-size: 0.82rem;
-    text-align: center;
-    z-index: 115;
+    font-size: 0.7rem;
+    color: rgba(242, 237, 226, 0.48);
+    cursor: pointer;
+    transition: color 150ms ease-out, opacity 200ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .pvm-skip:hover {
+        color: var(--ink-main);
+    }
+}
+
+.pvm-skip:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+.pvm-intro.is-opening .pvm-skip {
+    opacity: 0;
+    pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #insert-coin-btn {
-        animation: none;
+    #portfolio-root {
+        transform: none;
     }
 
-    #arcade-landing,
-    #portfolio-root {
-        transition-duration: 0.3s !important;
+    .pvm-shutter {
+        transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1), opacity 260ms ease-out;
+    }
+
+    .pvm-bloom {
+        transition: opacity 280ms ease-out;
     }
 }

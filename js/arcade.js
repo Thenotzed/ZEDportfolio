@@ -1,8 +1,7 @@
-import { ArcadeCabinet3D } from './cabinet3d.js?v=8';
 import { RetroShaderBg } from './shaders8bit.js?v=10';
 import { StageController } from './stages.js?v=20';
 import { MailBeamController } from './mailbeam.js?v=6';
-import { ExperienceGalleryController } from './gallery.js?v=2';
+import { ExperienceGalleryController } from './gallery.js?v=3';
 import { AsciiEyeController } from './asciieye.js?v=6';
 import { RagestormController } from './ragestorm.js?v=11';
 
@@ -167,26 +166,20 @@ class ArcadeAudio {
 }
 
 /* ======================================================================
-   Main Portfolio & 3D Arcade Gate Orchestrator
+   Main Portfolio & Optical PVM Startup Orchestrator
    ====================================================================== */
 document.addEventListener('DOMContentLoaded', () => {
     const body = document.body;
     const landing = document.getElementById('arcade-landing');
-    const canvas3d = document.getElementById('arcade-3d-canvas');
     const shaderBgCanvas = document.getElementById('retro-shader-bg');
-    const fallbackNotice = document.getElementById('webgl-fallback-notice');
-    const insertBtn = document.getElementById('insert-coin-btn');
-    const insertBtnLabel = document.getElementById('insert-coin-label');
     const skipBtn = document.getElementById('skip-intro-btn');
-    const sfxBtn = document.getElementById('sfx-toggle-btn');
-    const sfxLabel = document.getElementById('sfx-toggle-label');
     const replayBtn = document.getElementById('replay-intro-btn');
     const crtFxBtn = document.getElementById('crt-fx-btn');
     const crtFxLabel = document.getElementById('crt-fx-label');
-    const exitVeil = document.getElementById('crt-exit-veil');
+    const mastheadProgress = document.getElementById('masthead-progress');
     const portfolioRoot = document.getElementById('portfolio-root');
 
-    if (!landing || !insertBtn) return;
+    if (!landing) return;
 
     const audio = new ArcadeAudio();
     const shaderBg = new RetroShaderBg(shaderBgCanvas);
@@ -320,54 +313,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resetHeroTypewriter();
 
-    let cabinet = null;
     let entered = false;
-    let fadeTimer = null;
+    let pvmTimers = [];
 
-    function updateSfxUi() {
-        if (!sfxBtn || !sfxLabel) return;
-        sfxBtn.classList.toggle('is-muted', audio.muted);
-        sfxBtn.setAttribute('aria-pressed', String(!audio.muted));
-        sfxLabel.textContent = audio.muted ? 'SFX OFF' : 'SFX ON';
+    function clearPvmTimers() {
+        pvmTimers.forEach((id) => window.clearTimeout(id));
+        pvmTimers = [];
+    }
+
+    function schedulePvm(fn, ms) {
+        pvmTimers.push(window.setTimeout(fn, ms));
+    }
+
+    function updateMastheadProgress() {
+        if (!mastheadProgress) return;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+        mastheadProgress.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
 
     function updateCrtFxUi() {
         if (!crtFxBtn || !crtFxLabel) return;
-        crtFxLabel.textContent = `CRT: ${shaderBg.mode}`;
+        const mode = shaderBg.mode || 'HIGH';
+        crtFxLabel.textContent = mode.charAt(0) + mode.slice(1).toLowerCase();
     }
 
-    function finishEnterPortfolio(immediate = false) {
+    function revealPortfolio(immediate = false) {
         if (entered) return;
         entered = true;
 
-        window.clearTimeout(fadeTimer);
-        cabinet?.setPaused(true);
-
         body.classList.remove('arcade-locked');
-        body.classList.add('arcade-revealing', 'hero-entered');
-        landing.classList.remove('state-running');
+        body.classList.add('hero-entered');
 
         if (immediate) {
-            body.classList.remove('arcade-revealing');
-            landing.classList.add('is-hidden');
-            landing.classList.remove('is-fading-out');
-            exitVeil?.classList.remove('is-active');
-            playHeroTypewriter(220);
+            clearPvmTimers();
+            landing.classList.remove('is-spot', 'is-line');
+            landing.classList.add('is-opening', 'is-settled', 'is-done', 'is-hidden');
+            playHeroTypewriter(180);
         } else {
-            landing.classList.add('is-fading-out');
-            exitVeil?.classList.add('is-active');
-            playHeroTypewriter(580);
-
-            window.setTimeout(() => {
-                exitVeil?.classList.remove('is-active');
-            }, 180);
-
-            fadeTimer = window.setTimeout(() => {
-                if (entered) {
-                    landing.classList.add('is-hidden');
-                    body.classList.remove('arcade-revealing');
-                }
-            }, 720);
+            playHeroTypewriter(360);
         }
 
         if (portfolioRoot) {
@@ -375,30 +359,50 @@ document.addEventListener('DOMContentLoaded', () => {
             portfolioRoot.focus({ preventScroll: true });
         }
 
+        updateMastheadProgress();
         asciiEye.arm();
     }
 
-    function startCabinetSequence() {
-        if (entered) return;
-        audio.ensureContext();
+    function playPvmIntro(withAudio = false) {
+        clearPvmTimers();
+        entered = false;
 
-        if (cabinet) {
-            const started = cabinet.startSequence();
-            if (!started) return;
-            insertBtn.disabled = true;
-            landing.classList.add('state-running');
-        } else {
-            // Non-WebGL fallback: play coin chime & transition cleanly
-            insertBtn.disabled = true;
-            insertBtnLabel.textContent = 'BOOTING...';
-            audio.playCoinInsert();
-            window.setTimeout(() => finishEnterPortfolio(false), 550);
-        }
+        body.classList.remove('hero-entered');
+        body.classList.add('arcade-locked');
+
+        landing.classList.remove('is-hidden', 'is-spot', 'is-line', 'is-opening', 'is-settled', 'is-done');
+        // Force reflow so replay restarts transitions cleanly from frame 0
+        void landing.offsetWidth;
+
+        schedulePvm(() => {
+            landing.classList.add('is-spot');
+            if (withAudio) audio.playCrtPowerOn();
+        }, 160);
+
+        schedulePvm(() => {
+            landing.classList.remove('is-spot');
+            landing.classList.add('is-line');
+        }, 340);
+
+        schedulePvm(() => {
+            landing.classList.add('is-opening');
+            revealPortfolio(false);
+        }, 620);
+
+        schedulePvm(() => {
+            landing.classList.add('is-settled');
+        }, 980);
+
+        schedulePvm(() => {
+            landing.classList.add('is-done');
+        }, 1450);
+
+        schedulePvm(() => {
+            if (entered) landing.classList.add('is-hidden');
+        }, 1900);
     }
 
-    function replayCabinetIntro() {
-        window.clearTimeout(fadeTimer);
-        entered = false;
+    function replayPvmIntro() {
         stageController.close(true);
         galleryController.close(true, true);
         resetHeroTypewriter();
@@ -408,70 +412,16 @@ document.addEventListener('DOMContentLoaded', () => {
             history.replaceState(null, '', window.location.pathname + window.location.search);
         }
 
-        body.classList.remove('arcade-revealing', 'hero-entered');
-        body.classList.add('arcade-locked');
-
-        landing.classList.remove('is-hidden', 'is-fading-out', 'state-running');
-        insertBtn.disabled = false;
-        insertBtnLabel.textContent = 'INSERT COIN';
-
-        cabinet?.reset();
-        insertBtn.focus();
-    }
-
-    // Initialize Three.js 3D Cabinet
-    if (canvas3d) {
-        try {
-            cabinet = new ArcadeCabinet3D(canvas3d, {
-                onStateChange: (state) => {
-                    if (state === 'COIN_DROP') insertBtnLabel.textContent = 'COIN INSERTED';
-                    else if (state === 'CRT_POWER_ON') insertBtnLabel.textContent = 'CRT WARM-UP...';
-                    else if (state === 'BIOS_BOOT') insertBtnLabel.textContent = 'LOADING ROM...';
-                    else if (state === 'ZOOM_IN') insertBtnLabel.textContent = 'ENTERING...';
-                    else if (state === 'IDLE') insertBtnLabel.textContent = 'INSERT COIN';
-                },
-                onCoinStart: () => {
-                    insertBtn.disabled = true;
-                    landing.classList.add('state-running');
-                },
-                onCoinAccepted: () => audio.playCoinInsert(),
-                onCrtPowerOn: () => audio.playCrtPowerOn(),
-                onBiosTick: (idx) => audio.playBiosTick(idx),
-                onBiosReady: () => audio.playReadyFanfare(),
-                onZoomStart: () => {
-                    audio.playZoomWhoosh();
-                    window.setTimeout(() => {
-                        if (!entered) {
-                            body.classList.remove('arcade-locked');
-                            body.classList.add('arcade-revealing');
-                            landing.classList.add('is-fading-out');
-                            exitVeil?.classList.add('is-active');
-                        }
-                    }, 620);
-                },
-                onComplete: () => finishEnterPortfolio(false)
-            });
-        } catch (err) {
-            console.warn('3D WebGL initialization failed, using fallback:', err);
-            if (fallbackNotice) fallbackNotice.hidden = false;
-        }
+        playPvmIntro(true);
     }
 
     // Wire UI Controls
-    updateSfxUi();
     updateCrtFxUi();
+    updateMastheadProgress();
+    window.addEventListener('scroll', updateMastheadProgress, { passive: true });
+    window.addEventListener('resize', updateMastheadProgress, { passive: true });
 
-    insertBtn.addEventListener('click', startCabinetSequence);
-
-    skipBtn?.addEventListener('click', () => finishEnterPortfolio(false));
-
-    sfxBtn?.addEventListener('click', () => {
-        audio.toggleMute();
-        updateSfxUi();
-        if (!audio.muted) {
-            audio.playBiosTick(2);
-        }
-    });
+    skipBtn?.addEventListener('click', () => revealPortfolio(true));
 
     crtFxBtn?.addEventListener('click', () => {
         shaderBg.cycleMode();
@@ -479,31 +429,21 @@ document.addEventListener('DOMContentLoaded', () => {
         audio.playBiosTick(1);
     });
 
-    replayBtn?.addEventListener('click', replayCabinetIntro);
+    replayBtn?.addEventListener('click', replayPvmIntro);
 
     document.addEventListener('keydown', (e) => {
         if (entered) return;
-
         if (e.key === 'Escape') {
             e.preventDefault();
-            finishEnterPortfolio(false);
-            return;
-        }
-
-        if (cabinet?.state === 'IDLE' && (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'c')) {
-            if (document.activeElement === skipBtn || document.activeElement === sfxBtn) {
-                return;
-            }
-            e.preventDefault();
-            startCabinetSequence();
+            revealPortfolio(true);
         }
     });
 
-    // Bypass landing automatically on direct deep-link section hashes
+    // Bypass intro on direct deep-link section hashes; otherwise auto-play PVM Warmup
     const knownHashes = new Set(['#about', '#projects', '#skills', '#trophies', '#contact', '#skip']);
     if (knownHashes.has(window.location.hash.toLowerCase())) {
-        finishEnterPortfolio(true);
+        revealPortfolio(true);
     } else {
-        body.classList.add('arcade-locked');
+        playPvmIntro(false);
     }
 });

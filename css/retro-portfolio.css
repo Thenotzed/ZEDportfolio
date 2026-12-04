@@ -21,7 +21,6 @@
     --emerald: #4ade80;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    --font-pixel: 'Press Start 2P', monospace;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-out-strong: var(--ease-out);
@@ -223,93 +222,209 @@ body.crt-fx-high .record-row:first-child .record-meta {
 }
 
 /* ==========================================================================
-   Minimal Top Navigation
+   Editorial Broadsheet Masthead
    ========================================================================== */
 
-.hud-nav {
+.masthead-progress {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    z-index: 50;
-    background: rgba(7, 8, 12, 0.82);
-    border-bottom: 1px solid var(--hairline);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    height: 1px;
+    background: var(--amber);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0.72;
+    z-index: 60;
+    pointer-events: none;
 }
 
-.hud-nav-inner {
+.masthead {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+}
+
+.masthead-inner {
     max-width: 860px;
     margin: 0 auto;
-    padding: 0.85rem 1.5rem;
+    padding: 2.1rem 1.5rem 0;
+}
+
+.masthead-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.masthead-brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    color: var(--ink-main);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.masthead-brand-name {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    transition: color 150ms ease-out;
+}
+
+.masthead-edition {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.01em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .masthead-brand:hover .masthead-brand-name {
+        color: #ffffff;
+    }
+}
+
+.masthead-nav {
+    display: flex;
+    align-items: baseline;
+    gap: 1.45rem;
+    flex-wrap: wrap;
+}
+
+.masthead-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.34rem;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink-body);
+    white-space: nowrap;
+    transition: color 150ms ease-out;
+}
+
+.masthead-link-num {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--ink-muted);
+    transition: color 150ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .masthead-link:hover {
+        color: var(--ink-main);
+    }
+
+    .masthead-link:hover .masthead-link-num {
+        color: var(--amber);
+    }
+}
+
+.masthead-brand:focus-visible,
+.masthead-link:focus-visible,
+.masthead-util:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+.masthead-sub {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    padding-top: 0.68rem;
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    color: var(--ink-muted);
 }
 
-.hud-brand {
+.masthead-meta {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    font-family: var(--font-sans);
-    font-size: 0.88rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--ink-main);
+    gap: 0.5rem;
+}
+
+.masthead-utils {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.masthead-sep {
+    opacity: 0.35;
+    user-select: none;
+}
+
+.masthead-util {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0.15rem 0;
+    margin: 0;
+    font: inherit;
+    color: var(--ink-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
     white-space: nowrap;
-    flex-shrink: 0;
-    transition: opacity 150ms ease;
+    transition:
+        color 150ms ease-out,
+        transform 140ms var(--ease-out);
+}
+
+.masthead-util-val {
+    color: var(--ink-body);
+    text-decoration: underline;
+    text-decoration-color: var(--hairline-strong);
+    text-underline-offset: 3px;
+    transition:
+        color 150ms ease-out,
+        text-decoration-color 150ms ease-out;
+}
+
+.masthead-util--amber .masthead-util-val {
+    color: var(--amber);
+    text-decoration-color: rgba(255, 176, 0, 0.35);
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .hud-brand:hover {
-        opacity: 0.82;
+    .masthead-util:hover {
+        color: var(--ink-main);
+    }
+
+    .masthead-util:hover .masthead-util-val {
+        color: var(--ink-main);
+        text-decoration-color: var(--ink-main);
+    }
+
+    .masthead-util--amber:hover .masthead-util-val {
+        color: var(--amber);
+        text-decoration-color: var(--amber);
     }
 }
+
+.masthead-util:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================================================
+   Shared Tag, Chip & List Primitives (used in Modals, Gallery & Toast)
+   ========================================================================== */
 
 .hud-brand-mark {
     width: 7px;
     height: 7px;
     background: var(--amber);
     flex-shrink: 0;
-}
-
-.hud-links {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-}
-
-.hud-nav-link {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    color: var(--ink-muted);
-    white-space: nowrap;
-    transition: color 150ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .hud-nav-link:hover {
-        color: var(--ink-main);
-    }
-}
-
-.hud-nav-link:focus-visible {
-    color: var(--ink-main);
-    outline: 2px solid var(--amber);
-    outline-offset: 4px;
-}
-
-.hud-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex-shrink: 0;
-}
-
-.hud-chip-icon-xs {
-    display: none;
 }
 
 .hud-chip-btn {
@@ -363,10 +478,6 @@ body.crt-fx-high .record-row:first-child .record-meta {
     transform: scale(0.97);
 }
 
-/* ==========================================================================
-   Shared Tag & List Primitives (used in Project Modal)
-   ========================================================================== */
-
 .cartridge-points {
     margin: 0;
     padding-left: 1.1rem;
@@ -407,6 +518,7 @@ body.crt-fx-high .record-row:first-child .record-meta {
 
 .section-block {
     padding: clamp(3.25rem, 6vw, 4.75rem) 0;
+    scroll-margin-top: 1.5rem;
 }
 
 .section-block--last {
@@ -527,7 +639,8 @@ body.crt-fx-high .record-row:first-child .record-meta {
    ========================================================================== */
 
 .hero-section {
-    padding: clamp(7rem, 13vh, 9.25rem) 0 clamp(3rem, 5vh, 4rem);
+    padding: clamp(3.4rem, 7vh, 5rem) 0 clamp(3rem, 5vh, 4rem);
+    scroll-margin-top: 1.5rem;
 }
 
 .hero-intro {
@@ -1170,50 +1283,39 @@ body.hero-entered .hero-cta-row {
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
     .retro-container,
-    .hud-nav-inner {
+    .masthead-inner {
         padding-left: 1.15rem;
         padding-right: 1.15rem;
     }
 
-    .hud-links {
-        gap: 0.95rem;
+    .masthead-inner {
+        padding-top: 1.4rem;
     }
 
-    .hud-nav-link {
-        font-size: 0.72rem;
+    .masthead-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.85rem;
     }
 
-    .hud-link-hide-xs {
+    .masthead-nav {
+        gap: 1.05rem;
+    }
+
+    .masthead-edition,
+    .masthead-meta {
         display: none;
     }
 
-    .hud-chip-label-hide-xs {
-        display: none;
-    }
-
-    .hud-chip-icon-xs {
-        display: inline;
+    .masthead-sub {
+        justify-content: flex-end;
     }
 
     .contact-strip {
         flex-direction: column;
         align-items: flex-start;
-    }
-}
-
-@media (max-width: 420px) {
-    .hud-brand-name {
-        font-size: 0.82rem;
-    }
-
-    .hud-links {
-        gap: 0.65rem;
-    }
-
-    .hud-nav-link {
-        font-size: 0.68rem;
     }
 }
 

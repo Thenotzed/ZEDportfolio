@@ -15,6 +15,20 @@ export const EXPERIENCE_GALLERIES = {
         org: 'Crinkle Robotics & DEVCON Manila',
         slides: [
             {
+                src: 'assets/certificates/zero-to-hero-awarding.jpg',
+                label: '3rd Place Awarding Photo',
+                caption: 'Zero to Hero Launchpad Hackathon 3rd Place podium awarding at Robinsons General Trias with Wavesparks, Crinkle Robotics, and DEVCON Manila.',
+                externalUrl: 'assets/certificates/42.pdf',
+                externalLabel: 'Open PDF'
+            },
+            {
+                src: 'assets/certificates/Josef Zedril G. Duran.png',
+                label: 'Certificate of Completion',
+                caption: 'Official Zero to Hero — Launchpad: Dream, Design, Deploy Certificate of Completion recognizing excellence in building a human-centered AI web solution.',
+                externalUrl: 'assets/certificates/42.pdf',
+                externalLabel: 'Open PDF'
+            },
+            {
                 src: 'assets/stages/agap-ai/sos-map.jpg',
                 label: 'Family Map & SOS',
                 caption: 'AGAP.AI interactive Leaflet family map with active SOS alert, 48-hour trails, and one-tap "I\'m safe" check-in.',
