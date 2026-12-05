@@ -137,6 +137,7 @@ export class ExperienceGalleryController {
         this.thumbsEl = document.getElementById('exp-gallery-thumbs');
 
         this.triggers = Array.from(document.querySelectorAll('[data-gallery-id]'));
+        this.cardTriggers = Array.from(document.querySelectorAll('[data-gallery-card]'));
 
         // State
         this.isOpen = false;
@@ -175,7 +176,7 @@ export class ExperienceGalleryController {
         this.closeTimer = null;
         this.openRaf = null;
 
-        if (!this.modalEl || this.triggers.length === 0) return;
+        if (!this.modalEl || (this.triggers.length === 0 && this.cardTriggers.length === 0)) return;
         this._bindEvents();
     }
 
@@ -298,9 +299,31 @@ export class ExperienceGalleryController {
                 const galleryId = trigger.dataset.galleryId;
                 if (!galleryId || !EXPERIENCE_GALLERIES[galleryId]) return;
                 e.preventDefault();
+                e.stopPropagation();
                 const startIndex = Number.parseInt(trigger.dataset.galleryIndex || '0', 10) || 0;
                 this.lastTriggerEl = trigger;
                 this.open(galleryId, startIndex);
+            });
+        });
+
+        // Full-row clickable Recognition & Education cards (mirrors #projects rows)
+        this.cardTriggers.forEach((card) => {
+            const galleryId = card.dataset.galleryCard;
+            if (!galleryId || !EXPERIENCE_GALLERIES[galleryId]) return;
+
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('a, button')) return;
+                this.lastTriggerEl = card;
+                this.open(galleryId, 0);
+            });
+
+            card.addEventListener('keydown', (e) => {
+                if (e.target !== card) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.lastTriggerEl = card;
+                    this.open(galleryId, 0);
+                }
             });
         });
 

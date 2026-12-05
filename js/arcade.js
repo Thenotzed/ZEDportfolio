@@ -1,7 +1,7 @@
 import { RetroShaderBg } from './shaders8bit.js?v=10';
 import { StageController } from './stages.js?v=20';
 import { MailBeamController } from './mailbeam.js?v=6';
-import { ExperienceGalleryController } from './gallery.js?v=3';
+import { ExperienceGalleryController } from './gallery.js?v=4';
 import { AsciiEyeController } from './asciieye.js?v=6';
 import { RagestormController } from './ragestorm.js?v=11';
 
