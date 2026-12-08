@@ -7,20 +7,13 @@ body.arcade-locked {
     height: 100dvh;
 }
 
-/* Main Portfolio Settle Transition as PVM Shutters Deflect Open */
+/* Keep #portfolio-root free of transform/filter so position:fixed modals
+   and overlays always anchor to the viewport, never to the document box. */
 #portfolio-root {
     position: relative;
-    opacity: 1;
-    transform: scale(1);
-    transform-origin: center top;
-    transition:
-        opacity 320ms ease-out,
-        transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.arcade-locked #portfolio-root {
-    opacity: 0.92;
-    transform: scale(0.988);
     pointer-events: none;
     user-select: none;
 }
@@ -50,7 +43,7 @@ body.arcade-locked #portfolio-root {
     background: #030407;
     will-change: transform;
     transform: translate3d(0, 0, 0);
-    transition: transform 520ms cubic-bezier(0.19, 1, 0.22, 1);
+    transition: transform 420ms var(--ease-out);
 }
 
 .pvm-shutter--top {
@@ -95,8 +88,8 @@ body.arcade-locked #portfolio-root {
     opacity: 0;
     will-change: transform, opacity;
     transition:
-        transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
-        opacity 180ms ease-out;
+        transform 220ms var(--ease-out),
+        opacity 160ms var(--ease-out);
 }
 
 .pvm-intro.is-spot .pvm-beam {
@@ -112,7 +105,9 @@ body.arcade-locked #portfolio-root {
 .pvm-intro.is-opening .pvm-beam {
     opacity: 0;
     transform: scaleX(1.02) scaleY(0.4);
-    transition: opacity 220ms ease-out, transform 240ms ease-out;
+    transition:
+        opacity 180ms var(--ease-out),
+        transform 200ms var(--ease-out);
 }
 
 /* Brief warm phosphor bloom settling over the newly revealed page */
@@ -127,7 +122,7 @@ body.arcade-locked #portfolio-root {
     );
     opacity: 0;
     pointer-events: none;
-    transition: opacity 540ms ease-out;
+    transition: opacity 280ms var(--ease-out);
 }
 
 .pvm-intro.is-opening .pvm-bloom {
@@ -151,22 +146,39 @@ body.arcade-locked #portfolio-root {
     letter-spacing: 0.08em;
     color: rgba(242, 237, 226, 0.38);
     text-transform: uppercase;
-    transition: opacity 260ms ease-out;
+    transition: opacity 220ms var(--ease-out);
 }
 
 .pvm-led {
+    position: relative;
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: #4b3410;
-    transition: background-color 140ms ease-out, box-shadow 180ms ease-out;
+    transition: background-color 140ms ease;
+}
+
+.pvm-led::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(255, 176, 0, 0.75);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease-out);
 }
 
 .pvm-intro.is-spot .pvm-led,
 .pvm-intro.is-line .pvm-led,
 .pvm-intro.is-opening .pvm-led {
     background: var(--amber);
-    box-shadow: 0 0 10px rgba(255, 176, 0, 0.75);
+}
+
+.pvm-intro.is-spot .pvm-led::after,
+.pvm-intro.is-line .pvm-led::after,
+.pvm-intro.is-opening .pvm-led::after {
+    opacity: 1;
 }
 
 .pvm-intro.is-opening .pvm-tally {
@@ -189,7 +201,9 @@ body.arcade-locked #portfolio-root {
     opacity: 0;
     transform: translateY(-2px);
     pointer-events: none;
-    transition: opacity 200ms ease-out, transform 200ms var(--ease-out);
+    transition:
+        opacity 180ms var(--ease-out),
+        transform 180ms var(--ease-out);
 }
 
 .pvm-osd-dot {
@@ -206,7 +220,7 @@ body.arcade-locked #portfolio-root {
 
 .pvm-intro.is-done .pvm-osd {
     opacity: 0;
-    transition: opacity 380ms ease-out;
+    transition: opacity 240ms var(--ease-out);
 }
 
 /* Quiet Skip control — zero neon box */
@@ -223,13 +237,20 @@ body.arcade-locked #portfolio-root {
     font-size: 0.7rem;
     color: rgba(242, 237, 226, 0.48);
     cursor: pointer;
-    transition: color 150ms ease-out, opacity 200ms ease-out;
+    transition:
+        color 150ms ease,
+        opacity 180ms var(--ease-out),
+        transform 140ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .pvm-skip:hover {
         color: var(--ink-main);
     }
+}
+
+.pvm-skip:active {
+    transform: scale(0.97);
 }
 
 .pvm-skip:focus-visible {
@@ -244,15 +265,22 @@ body.arcade-locked #portfolio-root {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #portfolio-root {
+    .pvm-shutter {
+        transform: none;
+        transition: opacity 200ms ease;
+    }
+
+    .pvm-intro.is-opening .pvm-shutter--top,
+    .pvm-intro.is-opening .pvm-shutter--bottom {
+        transform: none;
+        opacity: 0;
+    }
+
+    .pvm-osd {
         transform: none;
     }
 
-    .pvm-shutter {
-        transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1), opacity 260ms ease-out;
-    }
-
     .pvm-bloom {
-        transition: opacity 280ms ease-out;
+        transition: opacity 200ms ease;
     }
 }
