@@ -13,11 +13,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Stylesheets & Module Orchestrator -->
-    <link rel="stylesheet" href="css/arcade.css?v=9">
-    <link rel="stylesheet" href="css/retro-portfolio.css?v=35">
-    <script type="module" src="js/arcade.js?v=45"></script>
+    <link rel="stylesheet" href="css/arcade.css?v=10">
+    <link rel="stylesheet" href="css/retro-portfolio.css?v=37">
+    <script type="module" src="js/arcade.js?v=48"></script>
 </head>
-<body class="arcade-locked crt-fx-high">
+<body class="arcade-locked crt-fx-low">
 
     <!-- ================================================================== -->
     <!-- Optical Sony PVM Cathode-Ray Startup Sequence                      -->
@@ -39,7 +39,7 @@
     </div>
 
     <!-- ================================================================== -->
-    <!-- Main 8-Bit Hardware OS Portfolio                                   -->
+    <!-- Main Portfolio                                                     -->
     <!-- ================================================================== -->
     <div id="portfolio-root">
         <canvas id="retro-shader-bg" aria-hidden="true"></canvas>
@@ -64,16 +64,14 @@
                 </div>
 
                 <div class="masthead-sub">
-                  <!--  <span class="masthead-meta">
-                        <span>San Fernando, Pampanga</span>
-                        <span class="masthead-sep" aria-hidden="true">·</span>
-                        <span>B.S. CS ’27</span>
-                    </span> -->
+                    <span class="masthead-meta">
+                        <span>Open for Internships</span>
+                    </span>
 
                     <div class="masthead-utils">
                         <button id="crt-fx-btn" type="button" class="masthead-util" title="Cycle Ambient Shader &amp; Scanlines">
                             <span>CRT</span>
-                            <span id="crt-fx-label" class="masthead-util-val">High</span>
+                            <span id="crt-fx-label" class="masthead-util-val">Low</span>
                         </button>
                         <span class="masthead-sep" aria-hidden="true">/</span>
                         <button id="replay-intro-btn" type="button" class="masthead-util masthead-util--amber" title="Replay PVM Startup Intro">
@@ -91,44 +89,58 @@
             <!-- ========================================================== -->
             <section id="about" class="hero-section">
                 <div class="retro-container">
-                    <div class="hero-intro">
-                        <p class="hero-eyebrow">
-                            <!--<span>Pampanga, PH</span>
-                            <span class="meta-sep" aria-hidden="true">/</span>
-                            <span>B.S. Computer Science ’27</span>
-                        </p>-->
+                    <div class="hero-grid">
+                        <div class="hero-intro">
+                            <p class="hero-eyebrow">
+                                <span>San Fernando, Pampanga, PH</span>
+                                <span class="meta-sep" aria-hidden="true">/</span>
+                                <span>B.S. Computer Science ’27</span>
+                            </p>
 
-                        <h1 class="hero-name" aria-label="Josef Zedril Duran">
-                            <span class="hero-name-sizer" aria-hidden="true">Josef Zedril Duran</span>
-                            <span class="hero-name-live" aria-hidden="true"><span id="hero-name-typed">Josef Zedril Duran</span><span id="hero-name-caret" class="hero-name-caret"></span></span>
-                        </h1>
+                            <h1 class="hero-name">Josef Zedril Duran</h1>
 
-                        <p class="hero-lead">
-                            Software developer
-                        </p>
+                            <p class="hero-lead">
+                                Software Developer · Full-Stack &amp; Applied AI
+                            </p>
 
-                        <p class="hero-summary">
-                            Currently studying Computer Science at Pampanga State University. Recent work spans a BERT-powered municipal inquiry assistant for San Fernando. Open for interships
-                        </p>
+                            <p class="hero-specialty">
+                                Specializing in <span>NLP &amp; Model Training</span>
+                            </p>
 
-                        <div class="hero-cta-row">
-                            <a href="#projects" class="btn-solid">
-                                <span>Selected Work</span>
-                                <span aria-hidden="true">↓</span>
-                            </a>
+                            <p class="hero-summary">
+                                Currently studying Computer Science at Pampanga State University. Recent work spans a BERT-powered municipal inquiry assistant for San Fernando.
+                            </p>
 
-                            <button type="button" class="copy-email-btn" data-copy-email aria-label="Copy email address Thenotzedbutzed@gmail.com">
-                                <span class="copy-email-content" data-copy-content>
-                                    <i class="far fa-copy" aria-hidden="true"></i>
-                                    <span data-copy-label>Thenotzedbutzed@gmail.com</span>
-                                </span>
-                            </button>
+                            <div class="hero-cta-row">
+                                <a href="#projects" class="btn-solid">
+                                    <span>Selected Work</span>
+                                    <span aria-hidden="true">↓</span>
+                                </a>
 
-                            <a href="https://github.com/Thenotzed" target="_blank" rel="noopener noreferrer" class="hero-text-link">
-                                <span>GitHub</span>
-                                <span aria-hidden="true">↗</span>
-                            </a>
+                                <button type="button" class="copy-email-btn" data-copy-email aria-label="Copy email address Thenotzedbutzed@gmail.com">
+                                    <span class="copy-email-content" data-copy-content>
+                                        <i class="far fa-copy" aria-hidden="true"></i>
+                                        <span data-copy-label>Thenotzedbutzed@gmail.com</span>
+                                    </span>
+                                </button>
+
+                                <a href="https://github.com/Thenotzed" target="_blank" rel="noopener noreferrer" class="hero-text-link">
+                                    <span>GitHub</span>
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                            </div>
                         </div>
+
+                        <figure class="hero-portrait-frame">
+                            <img
+                                src="assets/profile.jpg"
+                                alt="Josef Zedril Duran"
+                                class="hero-portrait"
+                                width="176"
+                                height="176"
+                                decoding="async"
+                            >
+                        </figure>
                     </div>
                 </div>
             </section>

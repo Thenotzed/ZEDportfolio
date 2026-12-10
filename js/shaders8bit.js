@@ -100,7 +100,7 @@ void main() {
 }
 `;
 
-export const CRT_MODES = ['HIGH', 'LOW', 'OFF'];
+export const CRT_MODES = ['LOW', 'HIGH', 'OFF'];
 
 export class RetroShaderBg {
     constructor(canvas) {
@@ -122,17 +122,17 @@ export class RetroShaderBg {
 
     _loadMode() {
         try {
-            const saved = localStorage.getItem('zed_crt_fx_mode');
+            const saved = localStorage.getItem('zed_crt_fx_mode_v2');
             if (CRT_MODES.includes(saved)) return saved;
         } catch (_) {
             // Ignore storage access errors
         }
-        return this.prefersReducedMotion ? 'LOW' : 'HIGH';
+        return 'LOW';
     }
 
     _saveMode(mode) {
         try {
-            localStorage.setItem('zed_crt_fx_mode', mode);
+            localStorage.setItem('zed_crt_fx_mode_v2', mode);
         } catch (_) {
             // Ignore storage access errors
         }

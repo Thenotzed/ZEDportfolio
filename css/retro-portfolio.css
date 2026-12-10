@@ -198,7 +198,6 @@ body.crt-fx-high .hero-name {
         -0.5px 0 0 rgba(88, 178, 255, 0.18);
 }
 
-body.crt-fx-high .hero-name-caret,
 body.crt-fx-high .hud-brand-mark {
     box-shadow: 0 0 10px rgba(255, 176, 0, 0.55);
 }
@@ -643,8 +642,38 @@ body.crt-fx-high .record-row:first-child .record-meta {
     scroll-margin-top: 1.5rem;
 }
 
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 176px;
+    align-items: start;
+    gap: clamp(1.75rem, 4.5vw, 3.25rem);
+}
+
 .hero-intro {
-    max-width: 660px;
+    min-width: 0;
+    max-width: 620px;
+}
+
+.hero-portrait-frame {
+    margin: 0.2rem 0 0;
+    width: 176px;
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg-panel);
+    border: 1px solid var(--hairline-strong);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 14px 36px rgba(0, 0, 0, 0.48);
+    flex-shrink: 0;
+}
+
+.hero-portrait {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
 }
 
 .hero-eyebrow {
@@ -655,6 +684,7 @@ body.crt-fx-high .record-row:first-child .record-meta {
     font-family: var(--font-mono);
     font-size: 0.78rem;
     color: var(--ink-muted);
+    flex-wrap: wrap;
 }
 
 .meta-sep {
@@ -662,7 +692,6 @@ body.crt-fx-high .record-row:first-child .record-meta {
 }
 
 .hero-name {
-    position: relative;
     margin: 0 0 1rem;
     font-family: var(--font-sans);
     font-size: clamp(2.15rem, 4.5vw, 3.1rem);
@@ -672,53 +701,27 @@ body.crt-fx-high .record-row:first-child .record-meta {
     color: var(--ink-main);
 }
 
-.hero-name-sizer {
-    visibility: hidden;
-    user-select: none;
-}
-
-.hero-name-live {
-    position: absolute;
-    inset: 0;
-}
-
-.hero-name-caret {
-    display: inline-block;
-    width: 2.5px;
-    height: 0.88em;
-    margin-left: 0.08em;
-    background: var(--amber);
-    vertical-align: -0.07em;
-    opacity: 0;
-    transition: opacity 260ms ease;
-}
-
-.hero-name-caret.is-typing {
-    opacity: 1;
-}
-
-.hero-name-caret.is-settling {
-    opacity: 1;
-    animation: caret-blink 960ms steps(2, start) infinite;
-}
-
-.hero-name-caret.is-done {
-    opacity: 0;
-}
-
-@keyframes caret-blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-}
-
 .hero-lead {
-    margin: 0 0 1rem;
+    margin: 0 0 0.45rem;
     font-size: clamp(1.06rem, 1.8vw, 1.22rem);
     font-weight: 500;
     line-height: 1.5;
     letter-spacing: -0.018em;
     color: var(--ink-main);
     max-width: 50ch;
+}
+
+.hero-specialty {
+    margin: 0 0 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    letter-spacing: 0.01em;
+}
+
+.hero-specialty span {
+    color: var(--ink-main);
 }
 
 .hero-summary {
@@ -827,16 +830,28 @@ body.hero-entered .hero-eyebrow {
     animation: hero-rise 220ms var(--ease-out) 0ms both;
 }
 
+body.hero-entered .hero-name {
+    animation: hero-rise 240ms var(--ease-out) 35ms both;
+}
+
 body.hero-entered .hero-lead {
     animation: hero-rise 240ms var(--ease-out) 70ms both;
 }
 
+body.hero-entered .hero-specialty {
+    animation: hero-rise 240ms var(--ease-out) 95ms both;
+}
+
 body.hero-entered .hero-summary {
-    animation: hero-rise 240ms var(--ease-out) 105ms both;
+    animation: hero-rise 240ms var(--ease-out) 120ms both;
 }
 
 body.hero-entered .hero-cta-row {
-    animation: hero-rise 240ms var(--ease-out) 140ms both;
+    animation: hero-rise 240ms var(--ease-out) 150ms both;
+}
+
+body.hero-entered .hero-portrait-frame {
+    animation: hero-rise 260ms var(--ease-out) 60ms both;
 }
 
 /* ==========================================================================
@@ -1330,6 +1345,17 @@ body.hero-entered .hero-cta-row {
     .masthead-inner {
         padding-left: 1.15rem;
         padding-right: 1.15rem;
+    }
+
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
+
+    .hero-portrait-frame {
+        order: -1;
+        width: 104px;
+        margin-top: 0;
     }
 
     .masthead-inner {
@@ -3650,8 +3676,10 @@ body.hero-entered .hero-cta-row {
     body.hero-entered .hero-eyebrow,
     body.hero-entered .hero-name,
     body.hero-entered .hero-lead,
+    body.hero-entered .hero-specialty,
     body.hero-entered .hero-summary,
-    body.hero-entered .hero-cta-row {
+    body.hero-entered .hero-cta-row,
+    body.hero-entered .hero-portrait-frame {
         animation: hero-fade 200ms ease both;
     }
 
