@@ -22,6 +22,13 @@ export const EXPERIENCE_GALLERIES = {
                 externalLabel: 'Open PDF'
             },
             {
+                src: 'assets/certificates/zero-to-hero-certificate-excellence.jpg',
+                label: 'Certificate of Excellence (3rd Place)',
+                caption: 'Official Zero to Hero Certificate of Excellence awarded for achieving 3rd Place at Robinsons Place General Trias, recognizing creativity, technical skill, and teamwork in turning AI into a working web solution.',
+                externalUrl: 'assets/certificates/zero-to-hero-certificate-excellence.jpg',
+                externalLabel: 'Open Image'
+            },
+            {
                 src: 'assets/certificates/Josef Zedril G. Duran.png',
                 label: 'Certificate of Completion',
                 caption: 'Official Zero to Hero — Launchpad: Dream, Design, Deploy Certificate of Completion recognizing excellence in building a human-centered AI web solution.',
